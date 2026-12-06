@@ -215,15 +215,14 @@ async function desktopApp(){
  dk.window.setOptions({width:1280,height:820,minWidth:420,minHeight:520,backgroundColor:"#04050d"}).catch(()=>{});
  let plat="";try{plat=await dk.os.platform()}catch{}
  const WIN=plat==="win32";
- const OPTS=WIN?["Alt+Shift+Space","Ctrl+Shift+Space","Alt+Shift+N"]:["Ctrl+Alt+Space","Alt+Shift+Space","Ctrl+Shift+Space"];
+ const OPTS=WIN?["Alt+Shift+Space","Ctrl+Shift+Space","Alt+Shift+N"]:["Alt+Shift+Space","Ctrl+Alt+Space","Ctrl+Shift+Space"];
  let key=OPTS[0];try{const k=localStorage.getItem("hubKey");if(OPTS.includes(k))key=k}catch{}
  const toggle=async()=>{try{if(document.hasFocus()&&document.visibilityState==="visible")await dk.window.hide();else await dk.window.show()}catch{}};
  box.hidden=false;box.textContent="";
  const lab=document.createElement("span");lab.textContent="띄우기 단축키";
  const sel=document.createElement("select");sel.setAttribute("aria-label","전역 단축키");OPTS.forEach(o=>{const op=document.createElement("option");op.value=o;op.textContent=o;sel.append(op)});sel.value=key;
  const btn=document.createElement("button");const msg=document.createElement("span");box.append(lab,sel,btn,msg);
- if(WIN){const n=document.createElement("span");n.textContent="(Windows는 Ctrl+Alt 조합을 쓸 수 없어 Alt+Shift 계열이 기본)";box.append(n)}
- let on=false;
+  let on=false;
  const reg=async()=>{try{await dk.globalShortcut.unregisterAll();const ok=await dk.globalShortcut.register(key,toggle);on=ok;msg.textContent=ok?"켜짐: ":"다른 프로그램이 이미 쓰는 조합입니다. 다른 조합을 고르세요.";if(ok){const k=document.createElement("kbd");k.textContent=key;msg.append(k)}}catch(e){on=false;msg.textContent=e.message.startsWith("EPERM")?"단축키 권한이 거부됨":"단축키를 켤 수 없음: "+e.message}btn.textContent=on?"단축키 끄기":"단축키 켜기"};
  const tray=async()=>{try{await dk.tray.set({icon:ic.toDataURL("image/png"),iconIsTemplate:false,title:"세션 연결망",toolTip:"세션 연결망 — "+key,click:()=>dk.window.show().catch(()=>{})})}catch{}};
  btn.onclick=async()=>{if(on){await dk.globalShortcut.unregisterAll().catch(()=>{});on=false;msg.textContent="꺼짐";btn.textContent="단축키 켜기";return}await reg();await tray()};
