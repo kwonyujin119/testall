@@ -101,13 +101,35 @@ body.saver .saverClock{display:block;animation:fadeIn 2s both}body.saver #gl{cur
 .colBtn:hover{border-color:var(--rim);background:#ffffff08}
 .col.min .card,.col.min .meta.none{display:none}.col.min .colBtn{border-color:var(--rim)}
 #cols.min{display:none!important}
-@media(min-width:861px){.band .cols{display:flex;align-items:flex-start}.band .col{flex:1 1 0;transition:flex-basis .35s}.band .col.min{flex:0 0 230px}}
+@media(min-width:861px){.sheet .cols{display:flex;align-items:flex-start}.sheet .col{flex:1 1 0;transition:flex-basis .35s}.sheet .col.min{flex:0 0 230px}}
 .ttl{display:flex;align-items:center;gap:12px;padding-right:40px}.ttl h1{margin:0}
 #sym{width:clamp(36px,4.2vw,48px);height:auto;flex:none;border-radius:22%;filter:drop-shadow(0 6px 14px #6a5cff66);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 .head:hover #sym{transform:rotate(-8deg) scale(1.06)}.head.min #sym{width:30px}
+.stage{height:100vh;height:100dvh;min-height:0}
+html,body{height:100%;overflow:hidden}
+.panel[hidden],.sheet[hidden],.bar[hidden]{display:none!important}
+.bar{bottom:calc(clamp(12px,2.4vh,24px) + 66px)!important}
+.dock{position:absolute;left:50%;bottom:clamp(12px,2.4vh,24px);transform:translateX(-50%);display:flex;gap:4px;padding:5px;border-radius:28px;z-index:5;
+ background:linear-gradient(180deg,#ffffff0d,#ffffff03);border:1px solid #ffffff12;box-shadow:inset 0 1px 0 #ffffff14,0 10px 30px #0006;
+ backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);opacity:.42;transition:opacity .35s}
+.dock:hover,.dock:focus-within,.dock.on{opacity:1}
+.dock button{width:46px;height:46px;border-radius:50%;border:0;background:transparent;color:#dfe4ff;display:grid;place-items:center;cursor:pointer;position:relative;transition:background .2s,transform .25s cubic-bezier(.2,.8,.2,1)}
+.dock button:hover{background:#ffffff14;transform:translateY(-2px)}
+.dock button[aria-pressed=true]{background:#ffffff1c;box-shadow:inset 0 0 0 1px #ffffff2e,0 0 20px #7aa8ff40}
+.dock button::after{content:attr(data-tip);position:absolute;bottom:56px;left:50%;transform:translate(-50%,4px);white-space:nowrap;font:600 12px "Noto Sans KR";padding:5px 9px;border-radius:8px;background:#0b0e24ee;border:1px solid var(--rim);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.dock button:hover::after,.dock button:focus-visible::after{opacity:1;transform:translate(-50%,0)}
+.sheet{background:rgba(9,11,28,.84)!important;position:absolute;left:clamp(10px,3vw,40px);right:clamp(10px,3vw,40px);bottom:calc(clamp(12px,2.4vh,24px) + 66px);max-height:calc(100% - clamp(12px,2.4vh,24px) - 100px);overflow:auto;padding:20px 22px;z-index:4}
+@media (prefers-reduced-motion:no-preference){.sheet:not([hidden]),.panel:not([hidden]),.bar:not([hidden]){animation:popIn .35s cubic-bezier(.2,.8,.2,1)}@keyframes popIn{from{opacity:0;transform:translateY(12px) scale(.985)}}}
+.bar:not([hidden]){animation-name:barIn}@keyframes barIn{from{opacity:0;transform:translate(-50%,12px)}}
+.x{width:36px;height:36px;border-radius:50%;border:1px solid var(--rim);background:#ffffff0a;color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+.hh{font:600 15px "Noto Sans KR";margin:16px 0 4px}.hp{margin:0;color:#c9cdea;font-size:14.5px}.sheet kbd{font:600 12px Sora;padding:1px 6px;border:1px solid var(--rim);border-radius:5px}
+.sheet .how{margin-top:8px}
+button.k{font:inherit;color:inherit;text-align:left;border:0;background:transparent;padding:6px 8px;margin:-6px -8px;border-radius:10px;cursor:pointer}
+button.k:hover{background:#ffffff0d}button.k:focus-visible{outline:2px solid var(--home)}
+body.zen .dock,body.zen .sheet,body.saver .dock,body.saver .sheet{opacity:0!important;pointer-events:none!important}
 .fallback{position:absolute;inset:0;display:none;place-items:center;color:var(--mut);padding:24px;text-align:center}
 .band{padding:clamp(28px,4vw,56px) max(4vw,16px)}
-.band h2.sec{font:300 28px/1.1 Sora,"Noto Sans KR";margin:0 0 18px}
+h2.sec{font:300 26px/1.1 Sora,"Noto Sans KR";margin:0 0 16px}
 .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;perspective:900px}
 .col h3{font:600 16px Sora,"Noto Sans KR";margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
 .col h3 small{color:var(--mut);font-weight:400}
@@ -118,8 +140,8 @@ body.saver .saverClock{display:block;animation:fadeIn 2s both}body.saver #gl{cur
 .how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:26px}.how div{padding:16px}.how h3{margin:0 0 6px;font-size:15px}.how code{color:var(--home)}
 .how p{margin:6px 0 0;font-size:14px;color:#c9cdea}
 .note{color:var(--mut);font-size:13px;margin-top:18px}
-@media(max-width:860px){.stage{height:78vh;min-height:520px}.panel{position:relative;right:auto;top:auto;width:auto;max-height:none;margin:14px 16px 0}.head{padding:14px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.cols,.how{grid-template-columns:minmax(0,1fr)}.hint{display:none}.bar .chip{padding:0 12px}.bar input{flex-basis:100%}.head .k:nth-child(n+3){display:none}}
-@media(max-width:860px){.stage{overflow:visible;margin-bottom:0}}
+@media(max-width:860px){.panel{left:10px;right:10px;top:auto;bottom:76px;width:auto;max-height:52%}.head{padding:14px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.cols,.how{grid-template-columns:minmax(0,1fr)}.hint{display:none}.bar .chip{padding:0 12px}.bar input{flex-basis:100%}.head .k:nth-child(n+3){display:none}}
+
 </style></head><body>
 <section class="stage" id="stage">
   <canvas id="gl" aria-label="세션 신경망 3D 지도. 끌어서 회전, 휠로 확대, 별을 눌러 선택"></canvas>
@@ -133,8 +155,7 @@ body.saver .saverClock{display:block;animation:fadeIn 2s both}body.saver #gl{cur
     <div class="lens" role="group" aria-label="보기 방식"><button data-l="none" aria-pressed="true">기본</button><button data-l="talk" aria-pressed="false">대화 많은 순</button><button data-l="recent" aria-pressed="false">최근 사용</button></div>
     <div class="app" id="app" hidden></div>
   </header>
-  <div class="hint">끌어서 회전 · 휠/두 손가락으로 확대 · 별을 누르면 신호가 이웃으로 퍼집니다 · 빈 곳을 누르면 해제</div>
-  <div class="bar glass">
+  <div class="bar glass" id="bar" hidden>
     <input type="search" id="q" placeholder="세션·주제 검색 (예: 헬멧, 교안)" aria-label="세션 검색">
     <button class="chip" data-f="all" aria-pressed="true">전체</button>
     <button class="chip" data-f="BLOCKED" aria-pressed="false">막힘</button>
@@ -145,19 +166,35 @@ body.saver .saverClock{display:block;animation:fadeIn 2s both}body.saver #gl{cur
   
   <button class="unzen glass" id="unzen">펼치기 · H</button>
   <div class="tip glass" id="tip"></div>
-  <div class="saverClock"><div class="tm" id="tm"></div><div class="sub" id="tmsub"></div></div>
-</section>
-<aside class="panel glass" id="panelBox"><button class="fold" id="foldPanel" aria-expanded="true" aria-label="상세 패널 접기"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div id="panel" aria-live="polite"></div></aside>
-<section class="band">
-  <h2 class="sec"><button class="secBtn" id="secBtn" aria-expanded="true" aria-controls="cols"><svg class="cv" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>성단별 세션</button><span class="secTools"><button id="colsOpen">모두 펼치기</button><button id="colsClose">모두 접기</button></span></h2>
-  <div class="cols" id="cols"></div>
+<aside class="panel glass" id="panelBox" hidden><button class="fold" id="foldPanel" aria-expanded="true" aria-label="관측 개요 닫기"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><div id="panel" aria-live="polite"></div></aside>
+  <section class="sheet glass" id="sheetList" hidden aria-label="성단별 세션">
+    <h2 class="sec">성단별 세션<span class="secTools"><button id="colsOpen">모두 펼치기</button><button id="colsClose">모두 접기</button><button class="x" data-close="list" aria-label="닫기"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></span></h2>
+    <div class="cols" id="cols"></div>
+  </section>
+  <section class="sheet glass" id="sheetHelp" hidden aria-label="설명서">
+    <h2 class="sec">설명서<span class="secTools"><button class="x" data-close="help" aria-label="닫기"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></span></h2>
+    <h3 class="hh">화면 조작</h3>
+    <p class="hp">끌어서 회전 · 휠이나 두 손가락으로 확대 · 별을 누르면 신호가 이웃으로 퍼지고 상세가 열립니다 · 빈 곳을 누르면 해제 · <kbd>H</kbd> 모두 숨기기 · <kbd>Esc</kbd> 열린 창 닫기</p>
+    <h3 class="hh">아래 버튼 네 개</h3>
+    <p class="hp">① 검색·필터 ② 관측 개요(상세) ③ 성단별 세션 목록 ④ 이 설명서. 요약 상자의 숫자를 누르면 해당 목록으로 바로 이동합니다.</p>
+    <h3 class="hh">세션 명령</h3>
   <div class="how">
     <div class="glass"><h3>끝낸 세션에서</h3><code>/인계</code><p>확정 규칙·스크립트·결과 위치를 비공개 허브에 저장하고 push.</p></div>
     <div class="glass"><h3>새 세션에서</h3><code>/이어받기 주제</code><p>허브 카드 먼저, 없으면 원본 세션 기록에서 규칙 복원.</p></div>
     <div class="glass"><h3>현황 새로고침</h3><code>/연결망</code><p>클라우드 세션에서 실행하면 이 지도가 최신 목록으로 다시 게시됩니다.</p></div>
   </div>
   <p class="note">스냅샷입니다. 이 페이지는 세션 목록을 직접 불러올 수 없어 /연결망 실행으로 갱신됩니다. 주제 연결(#태그)은 제목·요약에 같은 낱말이 있는 세션끼리 자동으로 이은 것입니다.</p>
+  </section>
+  <nav class="dock" aria-label="메뉴">
+    <button data-v="search" aria-pressed="false" aria-label="검색" data-tip="검색"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <button data-v="overview" aria-pressed="false" aria-label="관측 개요" data-tip="관측 개요"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 4v16" stroke="currentColor" stroke-width="2"/></svg></button>
+    <button data-v="list" aria-pressed="false" aria-label="성단별 세션" data-tip="성단별 세션"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <button data-v="help" aria-pressed="false" aria-label="설명서" data-tip="설명서"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5v.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.1" fill="currentColor"/></svg></button>
+  </nav>
+  <div class="saverClock"><div class="tm" id="tm"></div><div class="sub" id="tmsub"></div></div>
 </section>
+
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
@@ -208,11 +245,11 @@ const metric=n=>lens==="talk"?(n.cnt==null?"대화 수 미집계":`대화 ${n.cn
 /* ---------- 상태 ---------- */
 let sel=null,hov=null,filter="all",q="",lens="none",TOP=new Set();
 const matches=n=>{if(n.k!=="ses")return true;const d=n.d;
- if(filter==="BLOCKED"&&d.s!=="BLOCKED")return false;if(filter==="nohand"&&d.h)return false;
+ if(filter==="BLOCKED"&&d.s!=="BLOCKED")return false;if(filter==="nohand"&&d.h)return false;if(filter==="handed"&&!d.h)return false;
  if(q&&!(d.t+" "+(d.r||"")+" "+(d.n||"")).toLowerCase().includes(q))return false;return true};
 const blocked=DATA.filter(d=>d.s==="BLOCKED").length,handed=DATA.filter(d=>d.h).length;
 $("snap").textContent=SNAP&&!SNAP.startsWith("/*")?`스냅샷 ${SNAP} · 별 ${DATA.length} · 시냅스 ${T.length}`:"데이터 없음 — /연결망 으로 채우기";
-$("kpis").innerHTML=[[DATA.length,"세션",""],[blocked,"내 답 대기","w"],[handed,"인계됨",""],[DATA.length-handed,"미인계","w"]].map(([n,l,c])=>`<div class="k ${c}"><b>${n}</b><small>${l}</small></div>`).join("");
+$("kpis").innerHTML=[[DATA.length,"세션","","all"],[blocked,"내 답 대기","w","BLOCKED"],[handed,"인계됨","","handed"],[DATA.length-handed,"미인계","w","nohand"]].map(([n,l,c,f])=>`<button class="k ${c}" data-go="${f}" aria-label="${l} ${n}개 목록 보기"><b>${n}</b><small>${l}</small></button>`).join("");
 
 /* ---------- 패널 ---------- */
 const colorOf=n=>n.k==="ses"?(n.d.s==="BLOCKED"?"var(--warn)":ZN[n.z]?.css):n.k==="zone"?ZN[n.z].css:"#e8e2ff";
@@ -243,12 +280,10 @@ function list(){$("cols").innerHTML=Object.entries(ZN).map(([z,v])=>{let m=S.fil
  const mn=colFold[z];return `<div class="col${mn?" min":""}"><h3><button class="colBtn" data-z="${z}" aria-expanded="${!mn}"><span><span class="dot" style="color:${v.css}"></span>${v.l}</span><span style="display:flex;gap:8px;align-items:center"><small>${f.length}/${m.length}</small><svg class="cv" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button></h3>${f.map(n=>{const d=n.d;return `<article class="card glass" data-i="${n.i}" tabindex="0"><h4>${esc(d.t)}</h4><div class="meta"><span style="color:${d.s==="BLOCKED"?"var(--warn)":"inherit"}">${ST[d.s]||esc(d.s)}</span><span>${esc(fmt(d.u))}</span><span>${d.h?"인계됨":"미인계"}</span><span>대화 ${n.cnt==null?"-":esc(n.cnt)}</span><span class="heat" title="최근성"><span style="width:${(n.heat*100).toFixed(0)}%;background:hsl(${250-n.heat*65} 95% 60%)"></span></span></div>${d.n?`<p class="need">필요: ${esc(d.n)}</p>`:d.r?`<p>${esc(d.r)}</p>`:""}${sUrl(d)?`<a class="open" href="${sUrl(d)}" target="_blank" rel="noopener">세션 열기 ↗</a>`:""}</article>`}).join("")||"<p class='meta none'>해당 없음</p>"}</div>`}).join("")}
 const cols=$("cols");
 cols.addEventListener("click",e=>{const b=e.target.closest(".colBtn");if(!b)return;e.stopPropagation();colFold[b.dataset.z]=!colFold[b.dataset.z];saveFold();list()},true);
-$("colsOpen").onclick=()=>{Object.keys(ZN).forEach(z=>colFold[z]=false);secMin(false);saveFold();list()};
+$("colsOpen").onclick=()=>{Object.keys(ZN).forEach(z=>colFold[z]=false);saveFold();list()};
 $("colsClose").onclick=()=>{Object.keys(ZN).forEach(z=>colFold[z]=true);saveFold();list()};
-const secMin=m=>{cols.classList.toggle("min",m);$("secBtn").setAttribute("aria-expanded",!m);try{localStorage.setItem("hubSec",m?"1":"0")}catch{}};
-$("secBtn").onclick=()=>secMin(!cols.classList.contains("min"));
-try{if(localStorage.getItem("hubSec")==="1")secMin(true)}catch{}
-cols.addEventListener("click",e=>{if(e.target.closest("a"))return;const c=e.target.closest(".card");if(c){select(nodes[+c.dataset.i]);$("stage").scrollIntoView({behavior:RM?"auto":"smooth"})}});
+
+cols.addEventListener("click",e=>{if(e.target.closest("a"))return;const c=e.target.closest(".card");if(c){view("list",false);select(nodes[+c.dataset.i])}});
 cols.addEventListener("keydown",e=>{if(e.key==="Enter"){const c=e.target.closest(".card");if(c)c.click()}});
 if(!RM){cols.addEventListener("pointermove",e=>{const c=e.target.closest(".card");if(!c)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`rotateY(${x*10}deg) rotateX(${-y*10}deg) translateZ(6px)`});
  cols.addEventListener("pointerout",e=>{const c=e.target.closest(".card");if(c&&!c.contains(e.relatedTarget))c.style.transform=""})}
@@ -256,8 +291,8 @@ if(!RM){cols.addEventListener("pointermove",e=>{const c=e.target.closest(".card"
 /* ---------- 3D ---------- */
 let api=null;
 try{api=initGL()}catch(err){$("fb").style.display="grid";console.warn(err)}
-function select(n){sel=n;if(n&&$("panelBox").classList.contains("min"))$("foldPanel").click();panel();if(api)api.focus(n)}
-document.querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{filter=b.dataset.f;document.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===b));list()}));
+function select(n){sel=n;if(n)view("overview",true);panel();if(api)api.focus(n)}
+document.querySelectorAll(".chip[data-f]").forEach(b=>b.addEventListener("click",()=>setFilter(b.dataset.f)));
 document.querySelectorAll(".lens button").forEach(b=>b.addEventListener("click",()=>{lens=b.dataset.l;TOP=topSet(lens);document.querySelectorAll(".lens button").forEach(x=>x.setAttribute("aria-pressed",x===b));if(sel)select(null);else panel();list();if(api)api.lens()}));
 $("q").addEventListener("input",e=>{q=e.target.value.trim().toLowerCase();list()});
 panel();list();
@@ -301,11 +336,24 @@ setInterval(()=>{if(!saving&&idleMin>0&&document.visibilityState==="visible"&&pe
 const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{}};
 const fold=(btn,box,key)=>{const set=m=>{box.classList.toggle("min",m);btn.setAttribute("aria-expanded",!m);store(key,m?"1":"0")};btn.onclick=()=>set(!box.classList.contains("min"));if(store(key)==="1")set(true);return set};
 fold($("foldHead"),HEAD,"hubFoldHead");
-const setPanel=fold($("foldPanel"),$("panelBox"),"hubFoldPanel");
+/* ---------- 아래 버튼 네 개 ---------- */
+const VIEWS={search:"bar",overview:"panelBox",list:"sheetList",help:"sheetHelp"};
+function view(v,on){const el=$(VIEWS[v]);if(!el)return;if(on===undefined)on=el.hidden;
+ if(on&&(v==="list"||v==="help")){const o=v==="list"?"help":"list";$(VIEWS[o]).hidden=true}
+ el.hidden=!on;
+ document.querySelectorAll(".dock button").forEach(b=>b.setAttribute("aria-pressed",!$(VIEWS[b.dataset.v]).hidden));
+document.querySelector(".dock").classList.toggle("on",Object.values(VIEWS).some(id=>!$(id).hidden));
+ if(on&&v==="search")setTimeout(()=>$("q").focus(),50);
+ if(v==="overview"&&api)api.relayout()}
+document.querySelectorAll(".dock button").forEach(b=>b.addEventListener("click",()=>view(b.dataset.v)));
+document.addEventListener("click",e=>{const x=e.target.closest("[data-close]");if(x)view(x.dataset.close,false)});
+$("foldPanel").onclick=()=>view("overview",false);
+function setFilter(f){filter=f;document.querySelectorAll(".chip[data-f]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f===f));list()}
+$("kpis").addEventListener("click",e=>{const b=e.target.closest("button.k");if(!b)return;setFilter(b.dataset.go);Object.keys(ZN).forEach(z=>colFold[z]=false);saveFold();list();view("list",true)});
 const zen=m=>{document.body.classList.toggle("zen",m);$("zen").setAttribute("aria-pressed",m);store("hubZen",m?"1":"0")};
 $("zen").onclick=()=>zen(true);$("unzen").onclick=()=>zen(false);
 if(store("hubZen")==="1")zen(true);
-addEventListener("keydown",e=>{if(e.target.closest("input,select,textarea"))return;if(e.key==="h"||e.key==="H"||e.key==="ㅗ"){zen(!document.body.classList.contains("zen"))}else if(e.key==="Escape"&&sel)select(null)});
+addEventListener("keydown",e=>{if(e.target.closest("input,select,textarea"))return;if(e.key==="h"||e.key==="H"||e.key==="ㅗ"){zen(!document.body.classList.contains("zen"))}else if(e.key==="Escape"){const open=["sheetList","sheetHelp","bar"].find(id=>!$(id).hidden);if(open)view(Object.keys(VIEWS).find(k=>VIEWS[k]===open),false);else if(sel)select(null);else view("overview",false)}});
 
 /* ---------- 데스크톱 앱: 설치 버튼 · 전역 단축키 · 트레이 ---------- */
 async function desktopApp(){
@@ -399,7 +447,7 @@ function initGL(){
  const LB=$("labels"),lab=new Map();
  const label=n=>{let d=lab.get(n.i);if(!d){d=document.createElement("div");d.className="lb "+(n.k==="zone"||n.k==="hub"?"z":n.k==="tag"?"t":"");d.textContent=n.t;LB.appendChild(d);lab.set(n.i,d)}return d};
  const v=new THREE.Vector3();
- const resize=()=>{const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;if(w>860)cam.setViewOffset(w,h,Math.min(380,w*.32)/2+18,0,w,h);else cam.clearViewOffset();cam.updateProjectionMatrix();if(!sel)C.trad=base()};
+ const resize=()=>{const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;if(w>860&&!$("panelBox").hidden)cam.setViewOffset(w,h,Math.min(380,w*.32)/2+18,0,w,h);else cam.clearViewOffset();cam.updateProjectionMatrix();if(!sel)C.trad=base()};
  new ResizeObserver(resize).observe(stage);resize();
  let t0=performance.now(),last=t0,amb=0,sv=false,svNext=0,svRad=0,lp=false,paused=false,lastDraw=0,lastPtr=0;
  const active=()=>document.hasFocus()||performance.now()-lastPtr<4000;
@@ -449,7 +497,7 @@ function initGL(){
    const ds=Math.max(.7,Math.min(1.35,700/cam.position.distanceTo(n.m.position)));L.style.transform=`translate(${(v.x+1)/2*w}px,${(1-v.y)/2*h}px) translate(-50%,${n.s*.35+6}px) scale(${ds.toFixed(3)})`;L.style.opacity=Math.min(1,n.o)*(hl&&!hl.has(n.i)?.2:1)});
   R.render(scene,cam);requestAnimationFrame(frame)}
  requestAnimationFrame(frame);
- return{lowPower(on){lp=on;R.setPixelRatio(on?1:Math.min(devicePixelRatio,2));resize();if(!on)resume()},isPaused:()=>paused,saver(on){sv=on;if(on)resume();if(on){svRad=base()*1.05;svNext=0}else{C.ttg.set(0,0,0);C.trad=base()}},lens(){S.forEach(n=>{const base=n.d.s==="BLOCKED"?0xff5d7a:(ZN[n.z]?.c??0xffffff);if(lens==="recent"){n.m.material.color.setHSL((250-n.heat*65)/360,.9,.55+n.heat*.2)}else n.m.material.color.setHex(base)})},focus(n){if(!n){C.ttg.set(0,0,0);C.trad=base();return}C.ttg.set(n.p.x*.6,n.p.y*.6,n.p.z*.6);C.trad=base()*(n.k==="ses"||n.k==="tag"?.5:n.k==="zone"?.62:1);C.idle=0;cascade(n)}};
+ return{relayout(){resize()},lowPower(on){lp=on;R.setPixelRatio(on?1:Math.min(devicePixelRatio,2));resize();if(!on)resume()},isPaused:()=>paused,saver(on){sv=on;if(on)resume();if(on){svRad=base()*1.05;svNext=0}else{C.ttg.set(0,0,0);C.trad=base()}},lens(){S.forEach(n=>{const base=n.d.s==="BLOCKED"?0xff5d7a:(ZN[n.z]?.c??0xffffff);if(lens==="recent"){n.m.material.color.setHSL((250-n.heat*65)/360,.9,.55+n.heat*.2)}else n.m.material.color.setHex(base)})},focus(n){if(!n){C.ttg.set(0,0,0);C.trad=base();return}C.ttg.set(n.p.x*.6,n.p.y*.6,n.p.z*.6);C.trad=base()*(n.k==="ses"||n.k==="tag"?.5:n.k==="zone"?.62:1);C.idle=0;cascade(n)}};
 }
 }
 </script></body></html>
