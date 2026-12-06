@@ -90,6 +90,17 @@ body.saver .saverClock{display:block;animation:fadeIn 2s both}body.saver #gl{cur
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 .saverRow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--rim)}
 .saverRow select{font:13px "Noto Sans KR";min-height:36px;padding:0 10px;border-radius:18px;border:1px solid var(--rim);background:#00000040;color:var(--ink)}
+.sec{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.secBtn,.colBtn{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;display:flex;align-items:center;gap:10px;text-align:left}
+.secBtn .cv,.colBtn .cv{transition:transform .3s cubic-bezier(.2,.8,.2,1);color:var(--mut)}
+[aria-expanded=false] .cv{transform:rotate(180deg)}
+.secTools{display:flex;gap:6px;margin-left:auto}
+.secTools button{font:600 13px "Noto Sans KR";min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--rim);background:transparent;color:var(--ink);cursor:pointer}
+.colBtn{width:100%;justify-content:space-between;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid transparent}
+.colBtn:hover{border-color:var(--rim);background:#ffffff08}
+.col.min .card,.col.min .meta.none{display:none}.col.min .colBtn{border-color:var(--rim)}
+#cols.min{display:none!important}
+@media(min-width:861px){.band .cols{display:flex;align-items:flex-start}.band .col{flex:1 1 0;transition:flex-basis .35s}.band .col.min{flex:0 0 230px}}
 .fallback{position:absolute;inset:0;display:none;place-items:center;color:var(--mut);padding:24px;text-align:center}
 .band{padding:clamp(28px,4vw,56px) max(4vw,16px)}
 .band h2.sec{font:300 28px/1.1 Sora,"Noto Sans KR";margin:0 0 18px}
@@ -134,7 +145,7 @@ body.saver .saverClock{display:block;animation:fadeIn 2s both}body.saver #gl{cur
 </section>
 <aside class="panel glass" id="panelBox"><button class="fold" id="foldPanel" aria-expanded="true" aria-label="상세 패널 접기"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div id="panel" aria-live="polite"></div></aside>
 <section class="band">
-  <h2 class="sec">성단별 세션</h2>
+  <h2 class="sec"><button class="secBtn" id="secBtn" aria-expanded="true" aria-controls="cols"><svg class="cv" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>성단별 세션</button><span class="secTools"><button id="colsOpen">모두 펼치기</button><button id="colsClose">모두 접기</button></span></h2>
   <div class="cols" id="cols"></div>
   <div class="how">
     <div class="glass"><h3>끝낸 세션에서</h3><code>/인계</code><p>확정 규칙·스크립트·결과 위치를 비공개 허브에 저장하고 push.</p></div>
@@ -220,9 +231,17 @@ $("panel").addEventListener("click",e=>{const b=e.target.closest(".nb[data-i],.r
 $("panel").addEventListener("keydown",e=>{if(e.key==="Enter"){const b=e.target.closest(".rk[data-i]");if(b)b.click()}});
 
 /* ---------- 목록 ---------- */
+const colFold={};try{Object.assign(colFold,JSON.parse(localStorage.getItem("hubCols")||"{}"))}catch{}
+const saveFold=()=>{try{localStorage.setItem("hubCols",JSON.stringify(colFold))}catch{}};
 function list(){$("cols").innerHTML=Object.entries(ZN).map(([z,v])=>{let m=S.filter(n=>n.z===z);if(lens==="talk")m=[...m].sort((a,b)=>(b.cnt??-1)-(a.cnt??-1));if(lens==="recent")m=[...m].sort((a,b)=>a.age-b.age);const f=m.filter(matches);
- return `<div class="col"><h3><span><span class="dot" style="color:${v.css}"></span>${v.l}</span><small>${f.length}/${m.length}</small></h3>${f.map(n=>{const d=n.d;return `<article class="card glass" data-i="${n.i}" tabindex="0"><h4>${esc(d.t)}</h4><div class="meta"><span style="color:${d.s==="BLOCKED"?"var(--warn)":"inherit"}">${ST[d.s]||esc(d.s)}</span><span>${esc(fmt(d.u))}</span><span>${d.h?"인계됨":"미인계"}</span><span>대화 ${n.cnt==null?"-":esc(n.cnt)}</span><span class="heat" title="최근성"><span style="width:${(n.heat*100).toFixed(0)}%;background:hsl(${250-n.heat*65} 95% 60%)"></span></span></div>${d.n?`<p class="need">필요: ${esc(d.n)}</p>`:d.r?`<p>${esc(d.r)}</p>`:""}${sUrl(d)?`<a class="open" href="${sUrl(d)}" target="_blank" rel="noopener">세션 열기 ↗</a>`:""}</article>`}).join("")||"<p class='meta'>해당 없음</p>"}</div>`}).join("")}
+ const mn=colFold[z];return `<div class="col${mn?" min":""}"><h3><button class="colBtn" data-z="${z}" aria-expanded="${!mn}"><span><span class="dot" style="color:${v.css}"></span>${v.l}</span><span style="display:flex;gap:8px;align-items:center"><small>${f.length}/${m.length}</small><svg class="cv" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button></h3>${f.map(n=>{const d=n.d;return `<article class="card glass" data-i="${n.i}" tabindex="0"><h4>${esc(d.t)}</h4><div class="meta"><span style="color:${d.s==="BLOCKED"?"var(--warn)":"inherit"}">${ST[d.s]||esc(d.s)}</span><span>${esc(fmt(d.u))}</span><span>${d.h?"인계됨":"미인계"}</span><span>대화 ${n.cnt==null?"-":esc(n.cnt)}</span><span class="heat" title="최근성"><span style="width:${(n.heat*100).toFixed(0)}%;background:hsl(${250-n.heat*65} 95% 60%)"></span></span></div>${d.n?`<p class="need">필요: ${esc(d.n)}</p>`:d.r?`<p>${esc(d.r)}</p>`:""}${sUrl(d)?`<a class="open" href="${sUrl(d)}" target="_blank" rel="noopener">세션 열기 ↗</a>`:""}</article>`}).join("")||"<p class='meta none'>해당 없음</p>"}</div>`}).join("")}
 const cols=$("cols");
+cols.addEventListener("click",e=>{const b=e.target.closest(".colBtn");if(!b)return;e.stopPropagation();colFold[b.dataset.z]=!colFold[b.dataset.z];saveFold();list()},true);
+$("colsOpen").onclick=()=>{Object.keys(ZN).forEach(z=>colFold[z]=false);secMin(false);saveFold();list()};
+$("colsClose").onclick=()=>{Object.keys(ZN).forEach(z=>colFold[z]=true);saveFold();list()};
+const secMin=m=>{cols.classList.toggle("min",m);$("secBtn").setAttribute("aria-expanded",!m);try{localStorage.setItem("hubSec",m?"1":"0")}catch{}};
+$("secBtn").onclick=()=>secMin(!cols.classList.contains("min"));
+try{if(localStorage.getItem("hubSec")==="1")secMin(true)}catch{}
 cols.addEventListener("click",e=>{if(e.target.closest("a"))return;const c=e.target.closest(".card");if(c){select(nodes[+c.dataset.i]);$("stage").scrollIntoView({behavior:RM?"auto":"smooth"})}});
 cols.addEventListener("keydown",e=>{if(e.key==="Enter"){const c=e.target.closest(".card");if(c)c.click()}});
 if(!RM){cols.addEventListener("pointermove",e=>{const c=e.target.closest(".card");if(!c)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`rotateY(${x*10}deg) rotateX(${-y*10}deg) translateZ(6px)`});
