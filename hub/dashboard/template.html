@@ -38,6 +38,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--home);outline-o
 .lb.z{font:600 15px Sora,"Noto Sans KR";letter-spacing:.02em}.lb.t{color:#c9cff5;font-size:12px;opacity:.8}
 .tip{position:absolute;pointer-events:none;padding:8px 12px;font-size:13.5px;max-width:260px;opacity:0;transition:opacity .15s;z-index:5}
 .hint{position:absolute;left:clamp(14px,3vw,36px);bottom:clamp(80px,9vw,100px);color:var(--mut);font-size:13px;max-width:300px}
+.lens{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}
+.lens button{font:600 13px "Noto Sans KR";min-height:38px;padding:0 14px;border-radius:19px;border:1px solid var(--rim);background:transparent;color:var(--ink);cursor:pointer}
+.lens button[aria-pressed=true]{background:linear-gradient(90deg,#4fd1ff33,#b48cff44);border-color:#cfe3ff88;box-shadow:0 0 18px #7aa8ff55}
+.rank{margin:8px 0 4px}.rk{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;cursor:pointer;border-radius:8px}
+.rk:hover{background:#ffffff0d}.rk i{font:600 13px Sora;color:var(--mut);font-style:normal;text-align:right}
+.rk .nm{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rk .v{font:600 13px Sora;white-space:nowrap;text-align:right}
+.rk .tr{grid-column:2/4;height:4px;border-radius:2px;background:#ffffff12;overflow:hidden}.rk .tr span{display:block;height:100%;border-radius:2px}
+.heat{display:inline-block;width:44px;height:5px;border-radius:3px;background:#ffffff14;vertical-align:middle;overflow:hidden}.heat span{display:block;height:100%}
 .fallback{position:absolute;inset:0;display:none;place-items:center;color:var(--mut);padding:24px;text-align:center}
 .band{padding:clamp(28px,4vw,56px) max(4vw,16px)}
 .band h2.sec{font:300 28px/1.1 Sora,"Noto Sans KR";margin:0 0 18px}
@@ -62,6 +70,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--home);outline-o
     <h1>세션 연결망</h1>
     <p class="snap" id="snap"></p>
     <div class="kpis" id="kpis"></div>
+    <div class="lens" role="group" aria-label="보기 방식"><button data-l="none" aria-pressed="true">기본</button><button data-l="talk" aria-pressed="false">대화 많은 순</button><button data-l="recent" aria-pressed="false">최근 사용</button></div>
   </header>
   <div class="hint">끌어서 회전 · 휠/두 손가락으로 확대 · 별을 누르면 신호가 이웃으로 퍼집니다 · 빈 곳을 누르면 해제</div>
   <div class="bar glass">
@@ -118,8 +127,17 @@ T.forEach((t,i)=>{const ns=t.nb.map(j=>nodes[j]);const m=ns.reduce((s,n)=>({x:s.
 for(let it=0;it<80;it++)for(let i=1;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){const a=nodes[i].p,b=nodes[j].p,dx=a.x-b.x,dy=a.y-b.y,dz=a.z-b.z,d=Math.hypot(dx,dy,dz)||1,min=46;
  if(d<min){const k=(min-d)/d*.5,ma=nodes[i].k==="zone"?0:1,mb=nodes[j].k==="zone"?0:1;a.x+=dx*k*ma;a.y+=dy*k*ma;a.z+=dz*k*ma;b.x-=dx*k*mb;b.y-=dy*k*mb;b.z-=dz*k*mb}}
 
+/* ---------- 지표: 대화량·최근성 ---------- */
+const NOW=Math.max(...DATA.map(d=>Date.parse((d.u||"")+(d.u&&d.u.length<=16?":00Z":""))||0));
+S.forEach(n=>{const d=n.d,ts=Date.parse(d.u+(d.u&&d.u.length<=16?":00Z":""));n.age=isFinite(ts)?(NOW-ts)/36e5:999;n.heat=Math.exp(-n.age/30);n.cnt=typeof d.c==="number"?d.c:null});
+const MAXC=Math.max(1,...S.map(n=>n.cnt||0));
+const ago=h=>h<1?"방금":h<24?`${Math.round(h)}시간 전`:`${Math.round(h/24)}일 전`;
+const talkRank=S.filter(n=>n.cnt!=null).sort((a,b)=>b.cnt-a.cnt);
+const recentRank=[...S].sort((a,b)=>a.age-b.age);
+const topSet=l=>new Set((l==="talk"?talkRank:l==="recent"?recentRank:[]).slice(0,6).map(n=>n.i));
+const metric=n=>lens==="talk"?(n.cnt==null?"대화 수 미집계":`대화 ${n.cnt}${n.d.cap?"+":""}`):lens==="recent"?ago(n.age):"";
 /* ---------- 상태 ---------- */
-let sel=null,hov=null,filter="all",q="";
+let sel=null,hov=null,filter="all",q="",lens="none",TOP=new Set();
 const matches=n=>{if(n.k!=="ses")return true;const d=n.d;
  if(filter==="BLOCKED"&&d.s!=="BLOCKED")return false;if(filter==="nohand"&&d.h)return false;
  if(q&&!(d.t+" "+(d.r||"")+" "+(d.n||"")).toLowerCase().includes(q))return false;return true};
@@ -130,21 +148,27 @@ $("kpis").innerHTML=[[DATA.length,"세션",""],[blocked,"내 답 대기","w"],[h
 /* ---------- 패널 ---------- */
 const colorOf=n=>n.k==="ses"?(n.d.s==="BLOCKED"?"var(--warn)":ZN[n.z]?.css):n.k==="zone"?ZN[n.z].css:"#e8e2ff";
 const nbBtns=n=>n.nb.map(j=>nodes[j]).sort((a,b)=>a.k.localeCompare(b.k)).map(m=>`<button class="nb" data-i="${m.i}"><span class="dot" style="color:${colorOf(m)}"></span>${esc(m.t)}</button>`).join("");
+function rankHTML(){const L=lens==="talk"?talkRank:recentRank,top=L.slice(0,10);
+ if(!top.length)return `<p class="lab">대화 수가 아직 집계되지 않았습니다. /연결망 실행 시 채워집니다.</p>`;
+ return `<div class="rank">${top.map((n,k)=>{const w=lens==="talk"?n.cnt/MAXC*100:Math.max(4,n.heat*100),c=lens==="talk"?"linear-gradient(90deg,#4fd1ff,#b48cff)":`hsl(${250-n.heat*65} 95% ${55+n.heat*15}%)`;
+  return `<div class="rk" data-i="${n.i}" role="button" tabindex="0"><i>${k+1}</i><span class="nm">${esc(n.t)}</span><span class="v">${esc(metric(n))}</span><div class="tr"><span style="width:${w.toFixed(1)}%;background:${c}"></span></div></div>`}).join("")}</div>`}
 function panel(){const P=$("panel");
+ if(!sel&&lens!=="none"){P.innerHTML=`<h2>${lens==="talk"?"대화가 많은 세션":"최근 많이 쓰는 세션"}</h2><p class="lab">${lens==="talk"?"별 크기 = 사용자가 보낸 메시지 수. 상위 6개에 궤도 고리가 돕니다.":"뜨거울수록 최근. 24시간 안에 쓴 별에서 충격파가 퍼집니다. 오래된 별은 식어서 어두워집니다."}</p>${rankHTML()}`;return}
  if(!sel){const bl=S.filter(n=>n.d.s==="BLOCKED");
   P.innerHTML=`<h2>관측 개요</h2><p>세 성단의 별 ${DATA.length}개가 중심 허브로 이어집니다. 같은 주제를 다룬 세션은 #시냅스로 다시 이어집니다.</p><p class="lab">내 답을 기다리는 별</p><div class="nbs">${bl.map(n=>`<button class="nb" data-i="${n.i}"><span class="dot" style="color:var(--warn)"></span>${esc(n.t)}</button>`).join("")||"<span class='lab'>없음</span>"}</div><p class="lab">주제 시냅스</p><div class="nbs">${T.map(t=>`<button class="nb" data-i="${t.i}">${esc(t.t)} · ${t.nb.length}</button>`).join("")}</div>`;return}
  const n=sel;let h=`<p class="lab"><span class="dot" style="color:${colorOf(n)}"></span>${{hub:"중심 허브",zone:"성단",ses:"세션",tag:"주제 시냅스"}[n.k]}</p><h2>${esc(n.t)}</h2>`;
- if(n.k==="ses"){const d=n.d;h+=`<p class="lab">${esc(ZN[d.m]?.l)} · ${ST[d.s]||esc(d.s)} · ${esc(fmt(d.u))} · ${d.h?"인계됨":"미인계"}</p>${d.n?`<p class="need">필요: ${esc(d.n)}</p>`:""}${d.r?`<p>${esc(d.r)}</p>`:""}<p class="lab">연결</p><div class="nbs">${nbBtns(n)}</div><button class="btn" id="cp">/이어받기 명령 복사</button>`}
+ if(n.k==="ses"){const d=n.d;h+=`<p class="lab">${esc(ZN[d.m]?.l)} · ${ST[d.s]||esc(d.s)} · ${esc(fmt(d.u))} · ${d.h?"인계됨":"미인계"}</p><p class="lab">대화 ${n.cnt==null?"미집계":esc(n.cnt)+(d.cap?"+":"")} · 마지막 사용 ${esc(ago(n.age))} <span class="heat"><span style="width:${(n.heat*100).toFixed(0)}%;background:hsl(${250-n.heat*65} 95% 60%)"></span></span></p>${d.n?`<p class="need">필요: ${esc(d.n)}</p>`:""}${d.r?`<p>${esc(d.r)}</p>`:""}<p class="lab">연결</p><div class="nbs">${nbBtns(n)}</div><button class="btn" id="cp">/이어받기 명령 복사</button>`}
  else if(n.k==="hub")h+=`<p>비공개 git 리포. 인계 카드가 있는 세션만 실선으로 이어집니다. 지금 인계된 세션은 ${handed}개입니다.</p><div class="nbs">${nbBtns(n)}</div>`;
  else h+=`<p class="lab">이어진 별 ${n.nb.length}개</p><div class="nbs">${nbBtns(n)}</div>`;
  h+=`<p><button class="nb" id="clr">선택 해제</button></p>`;P.innerHTML=h;
  const cp=$("cp");if(cp)cp.onclick=async()=>{const c="/이어받기 "+n.d.t;try{await navigator.clipboard.writeText(c);cp.textContent="복사됨"}catch{cp.textContent=c}};
  const cl=$("clr");if(cl)cl.onclick=()=>select(null);}
-$("panel").addEventListener("click",e=>{const b=e.target.closest(".nb[data-i]");if(b)select(nodes[+b.dataset.i])});
+$("panel").addEventListener("click",e=>{const b=e.target.closest(".nb[data-i],.rk[data-i]");if(b)select(nodes[+b.dataset.i])});
+$("panel").addEventListener("keydown",e=>{if(e.key==="Enter"){const b=e.target.closest(".rk[data-i]");if(b)b.click()}});
 
 /* ---------- 목록 ---------- */
-function list(){$("cols").innerHTML=Object.entries(ZN).map(([z,v])=>{const m=S.filter(n=>n.z===z),f=m.filter(matches);
- return `<div class="col"><h3><span><span class="dot" style="color:${v.css}"></span>${v.l}</span><small>${f.length}/${m.length}</small></h3>${f.map(n=>{const d=n.d;return `<article class="card glass" data-i="${n.i}" tabindex="0"><h4>${esc(d.t)}</h4><div class="meta"><span style="color:${d.s==="BLOCKED"?"var(--warn)":"inherit"}">${ST[d.s]||esc(d.s)}</span><span>${esc(fmt(d.u))}</span><span>${d.h?"인계됨":"미인계"}</span></div>${d.n?`<p class="need">필요: ${esc(d.n)}</p>`:d.r?`<p>${esc(d.r)}</p>`:""}</article>`}).join("")||"<p class='meta'>해당 없음</p>"}</div>`}).join("")}
+function list(){$("cols").innerHTML=Object.entries(ZN).map(([z,v])=>{let m=S.filter(n=>n.z===z);if(lens==="talk")m=[...m].sort((a,b)=>(b.cnt??-1)-(a.cnt??-1));if(lens==="recent")m=[...m].sort((a,b)=>a.age-b.age);const f=m.filter(matches);
+ return `<div class="col"><h3><span><span class="dot" style="color:${v.css}"></span>${v.l}</span><small>${f.length}/${m.length}</small></h3>${f.map(n=>{const d=n.d;return `<article class="card glass" data-i="${n.i}" tabindex="0"><h4>${esc(d.t)}</h4><div class="meta"><span style="color:${d.s==="BLOCKED"?"var(--warn)":"inherit"}">${ST[d.s]||esc(d.s)}</span><span>${esc(fmt(d.u))}</span><span>${d.h?"인계됨":"미인계"}</span><span>대화 ${n.cnt==null?"-":esc(n.cnt)}</span><span class="heat" title="최근성"><span style="width:${(n.heat*100).toFixed(0)}%;background:hsl(${250-n.heat*65} 95% 60%)"></span></span></div>${d.n?`<p class="need">필요: ${esc(d.n)}</p>`:d.r?`<p>${esc(d.r)}</p>`:""}</article>`}).join("")||"<p class='meta'>해당 없음</p>"}</div>`}).join("")}
 const cols=$("cols");
 cols.addEventListener("click",e=>{const c=e.target.closest(".card");if(c){select(nodes[+c.dataset.i]);$("stage").scrollIntoView({behavior:RM?"auto":"smooth"})}});
 cols.addEventListener("keydown",e=>{if(e.key==="Enter"){const c=e.target.closest(".card");if(c)c.click()}});
@@ -156,6 +180,7 @@ let api=null;
 try{api=initGL()}catch(err){$("fb").style.display="grid";console.warn(err)}
 function select(n){sel=n;panel();if(api)api.focus(n)}
 document.querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{filter=b.dataset.f;document.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===b));list()}));
+document.querySelectorAll(".lens button").forEach(b=>b.addEventListener("click",()=>{lens=b.dataset.l;TOP=topSet(lens);document.querySelectorAll(".lens button").forEach(x=>x.setAttribute("aria-pressed",x===b));if(sel)select(null);else panel();list();if(api)api.lens()}));
 $("q").addEventListener("input",e=>{q=e.target.value.trim().toLowerCase();list()});
 panel();list();
 
@@ -172,10 +197,14 @@ function initGL(){
  const sg=new THREE.BufferGeometry();sg.setAttribute("position",new THREE.BufferAttribute(sp,3));
  const stars=new THREE.Points(sg,new THREE.PointsMaterial({size:2.2,map:glow,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,color:0xbfc8ff,opacity:.8}));scene.add(stars);
  [[0x3a1f8a,-500,200,-700,1300],[0x0b5a7a,600,-250,-500,1100],[0x5a1a6a,100,400,600,900],[0x123a8a,-300,-300,500,1000]].forEach(([c,x,y,z,s])=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:glow,color:c,transparent:true,opacity:.28,depthWrite:false,blending:THREE.AdditiveBlending}));m.position.set(x,y,z);m.scale.set(s,s,1);scene.add(m)});
+ const ringTex=(dash)=>{const c=document.createElement("canvas");c.width=c.height=256;const g=c.getContext("2d");g.strokeStyle="#fff";g.lineWidth=dash?5:7;g.shadowColor="#fff";g.shadowBlur=14;if(dash)g.setLineDash([22,16]);g.beginPath();g.arc(128,128,108,0,Math.PI*2);g.stroke();return new THREE.CanvasTexture(c)};
+ const RT=ringTex(false),OT=ringTex(true);
  /* 노드 */
  const group=new THREE.Group();scene.add(group);
  nodes.forEach((n,i)=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:glow,color:n.c,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0}));
-  m.position.set(n.p.x,n.p.y,n.p.z);m.userData.n=n;n.m=m;n.o=0;n.born=i*22;group.add(m)});
+  m.position.set(n.p.x,n.p.y,n.p.z);m.userData.n=n;n.m=m;n.o=0;n.born=i*22;n.ls=n.s;group.add(m);
+  if(n.k==="ses"){const r=new THREE.Sprite(new THREE.SpriteMaterial({map:RT,color:n.c,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));r.position.copy(m.position);r.raycast=()=>{};scene.add(r);n.ring=r;n.ph=Math.random();
+   const o=new THREE.Sprite(new THREE.SpriteMaterial({map:OT,color:0xcfe3ff,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));o.position.copy(m.position);o.raycast=()=>{};scene.add(o);n.orb=o;n.oo=0;n.ro=0}});
  /* 연결선 */
  const ep=new Float32Array(edges.length*6),ec=new Float32Array(edges.length*6);
  edges.forEach((e,i)=>{const a=nodes[e.a].p,b=nodes[e.b].p;ep.set([a.x,a.y,a.z,b.x,b.y,b.z],i*6)});
@@ -212,7 +241,7 @@ function initGL(){
  const LB=$("labels"),lab=new Map();
  const label=n=>{let d=lab.get(n.i);if(!d){d=document.createElement("div");d.className="lb "+(n.k==="zone"||n.k==="hub"?"z":n.k==="tag"?"t":"");d.textContent=n.t;LB.appendChild(d);lab.set(n.i,d)}return d};
  const v=new THREE.Vector3();
- const resize=()=>{const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(!sel)C.trad=base()};
+ const resize=()=>{const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;if(w>860)cam.setViewOffset(w,h,Math.min(380,w*.32)/2+18,0,w,h);else cam.clearViewOffset();cam.updateProjectionMatrix();if(!sel)C.trad=base()};
  new ResizeObserver(resize).observe(stage);resize();
  let t0=performance.now(),last=t0,amb=0;
  function frame(now){const dt=Math.min(50,now-last);last=now;const el=now-t0;C.idle+=dt;
@@ -225,8 +254,15 @@ function initGL(){
   nodes.forEach(n=>{const on=el>n.born||RM,match=matches(n);let tgt=on?1:0;
    if(hl)tgt*=hl.has(n.i)?1:.12;else if(!match)tgt*=.12;
    n.o+=(tgt-n.o)*.08;n.f*=.94;
-   const breathe=RM?1:1+Math.sin(el*.002+n.i)*.06,s=n.s*breathe*(1+n.f*.9)*(n===hov?1.35:1)*(n===sel?1.5:1);
-   n.m.scale.set(s,s,1);n.m.material.opacity=Math.min(1,n.o)});
+   let bs=n.s,rate=.002;
+   if(n.k==="ses"&&lens==="talk")bs=n.cnt==null?8:10+36*Math.sqrt(n.cnt/MAXC);
+   if(n.k==="ses"&&lens==="recent"){bs=n.s*(.75+n.heat*.9);rate=.002+n.heat*.008;tgt*=.25+.75*n.heat}
+   n.ls+=(bs-n.ls)*.08;
+   const breathe=RM?1:1+Math.sin(el*rate+n.i)*(lens==="recent"&&n.k==="ses"?.06+n.heat*.18:.06),s=n.ls*breathe*(1+n.f*.9)*(n===hov?1.35:1)*(n===sel?1.5:1);
+   n.m.scale.set(s,s,1);n.m.material.opacity=Math.min(1,n.o);
+   if(n.k==="ses"){const vis=Math.min(1,n.o)*(hl&&!hl.has(n.i)?.2:1);
+    if(lens==="recent"&&n.age<24){const ph=RM?.5:(el*.00045*(1+n.heat)+n.ph)%1;n.ring.scale.setScalar(n.ls*(1+ph*3.2));n.ring.material.opacity=(1-ph)*.85*vis;n.ring.material.color.setHSL((250-n.heat*65)/360,.95,.62)}else n.ring.material.opacity*=.85;
+    const on=lens==="talk"&&TOP.has(n.i);n.oo+=((on?.9:0)*vis-n.oo)*.08;n.orb.material.opacity=n.oo;n.ro+=RM?0:dt*.0012;n.orb.material.rotation=n.ro;n.orb.scale.setScalar(n.ls*1.9)}});
   /* 연결선 색 */
   edges.forEach((e,i)=>{const a=nodes[e.a],b=nodes[e.b];cA.setHex(a.c);cB.setHex(b.c);
    let k=[.16,.34,.0,.7][e.w===0?0:e.w===1?1:3];k*=Math.min(a.o,b.o);
@@ -234,7 +270,7 @@ function initGL(){
    ec[i*6]=cA.r*k;ec[i*6+1]=cA.g*k;ec[i*6+2]=cA.b*k;ec[i*6+3]=cB.r*k;ec[i*6+4]=cB.g*k;ec[i*6+5]=cB.b*k});
   eg.attributes.color.needsUpdate=true;
   /* 펄스 */
-  if(!RM){amb+=dt;while(amb>140){amb-=140;const ei=Math.random()*edges.length|0,e=edges[ei];fire(ei,Math.random()<.5?e.a:e.b,0)}}
+  if(!RM){amb+=dt;while(amb>140){amb-=140;let ei=Math.random()*edges.length|0;if(lens!=="none"&&Math.random()<.7){const L=(lens==="talk"?talkRank:recentRank).slice(0,6);if(L.length){const n=L[Math.random()*L.length|0];ei=n.ed[Math.random()*n.ed.length|0]}}const e=edges[ei];fire(ei,Math.random()<.5?e.a:e.b,0)}}
   for(let i=pulses.length-1;i>=0;i--){const p=pulses[i];p.t+=p.sp*dt/16;
    if(p.t>=1){const n=nodes[p.to];n.f=Math.max(n.f,p.depth>0?1:.35);if(p.depth>0)n.ed.forEach(ei=>{if(ei!==p.e)fire(ei,n.i,p.depth-1)});pulses.splice(i,1)}}
   pp.fill(0);pc.fill(0);
@@ -243,13 +279,13 @@ function initGL(){
   pg.attributes.position.needsUpdate=true;pg.attributes.color.needsUpdate=true;pg.setDrawRange(0,pulses.length);
   /* 라벨 */
   const w=stage.clientWidth,h=stage.clientHeight;
-  nodes.forEach(n=>{const show=n.o>.3&&((n.k==="hub"||n.k==="zone")||(n.k==="tag"&&(w>600||(hl&&hl.has(n.i))))||(hl&&hl.has(n.i))||(q&&matches(n))||n===hov||(filter==="BLOCKED"&&matches(n)));
+  nodes.forEach(n=>{const show=n.o>.3&&((n.k==="hub"||n.k==="zone")||(n.k==="tag"&&(w>600||(hl&&hl.has(n.i))))||(hl&&hl.has(n.i))||(q&&matches(n))||n===hov||(filter==="BLOCKED"&&matches(n))||TOP.has(n.i));
    const d=lab.get(n.i);if(!show){if(d)d.style.opacity=0;return}
-   const L=label(n);v.set(n.p.x,n.p.y,n.p.z).project(cam);if(v.z>1){L.style.opacity=0;return}
+   const L=label(n);if(n.k==="ses"){const tx=lens!=="none"&&TOP.has(n.i)?n.t+" · "+metric(n):n.t;if(L.textContent!==tx)L.textContent=tx}v.set(n.p.x,n.p.y,n.p.z).project(cam);if(v.z>1){L.style.opacity=0;return}
    L.style.transform=`translate(${(v.x+1)/2*w}px,${(1-v.y)/2*h}px) translate(-50%,${n.s*.35+6}px)`;L.style.opacity=Math.min(1,n.o)*(hl&&!hl.has(n.i)?.2:1)});
   R.render(scene,cam);requestAnimationFrame(frame)}
  requestAnimationFrame(frame);
- return{focus(n){if(!n){C.ttg.set(0,0,0);C.trad=base();return}C.ttg.set(n.p.x*.6,n.p.y*.6,n.p.z*.6);C.trad=base()*(n.k==="ses"||n.k==="tag"?.5:n.k==="zone"?.62:1);C.idle=0;cascade(n)}};
+ return{lens(){S.forEach(n=>{const base=n.d.s==="BLOCKED"?0xff5d7a:(ZN[n.z]?.c??0xffffff);if(lens==="recent"){n.m.material.color.setHSL((250-n.heat*65)/360,.9,.55+n.heat*.2)}else n.m.material.color.setHex(base)})},focus(n){if(!n){C.ttg.set(0,0,0);C.trad=base();return}C.ttg.set(n.p.x*.6,n.p.y*.6,n.p.z*.6);C.trad=base()*(n.k==="ses"||n.k==="tag"?.5:n.k==="zone"?.62:1);C.idle=0;cascade(n)}};
 }
 }
 </script></body></html>
