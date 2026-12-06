@@ -1,0 +1,5 @@
+{
+  "_설명": "machine-id 는 list_sessions 결과의 tags 'machine-id:...' 값. 실제 값은 비공개 claude-hub 리포에만 적는다.",
+  "<집 PC machine-id>": "집 PC",
+  "<사무실 PC machine-id>": "사무실 PC"
+}
