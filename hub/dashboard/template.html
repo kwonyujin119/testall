@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>세션 연결망</title>
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["shortcuts", "menu-bar"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;600&family=Noto+Sans+KR:wght@300;400;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 관측소 — 조용하고 정밀, 장식은 빛으로만
@@ -48,6 +49,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--home);outline-o
 .btn.go{display:inline-flex;align-items:center;text-decoration:none;background:linear-gradient(90deg,#4fd1ff44,#b48cff55);border-color:#cfe3ffaa;box-shadow:0 0 22px #7aa8ff44}
 .card .open{display:inline-block;margin-top:8px;font-size:13px;color:var(--home);text-decoration:none;padding:6px 0;min-height:32px}.card .open:hover{text-decoration:underline}
 .heat{display:inline-block;width:44px;height:5px;border-radius:3px;background:#ffffff14;vertical-align:middle;overflow:hidden}.heat span{display:block;height:100%}
+.app{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;font-size:13px;color:var(--mut)}.app[hidden]{display:none}
+.app button,.app select{font:600 13px "Noto Sans KR";min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--rim);background:#ffffff0a;color:var(--ink);cursor:pointer}
+.app select{font-weight:400}.app kbd{font:600 12px Sora;padding:2px 6px;border:1px solid var(--rim);border-radius:5px;color:var(--ink)}
 .fallback{position:absolute;inset:0;display:none;place-items:center;color:var(--mut);padding:24px;text-align:center}
 .band{padding:clamp(28px,4vw,56px) max(4vw,16px)}
 .band h2.sec{font:300 28px/1.1 Sora,"Noto Sans KR";margin:0 0 18px}
@@ -73,6 +77,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--home);outline-o
     <p class="snap" id="snap"></p>
     <div class="kpis" id="kpis"></div>
     <div class="lens" role="group" aria-label="보기 방식"><button data-l="none" aria-pressed="true">기본</button><button data-l="talk" aria-pressed="false">대화 많은 순</button><button data-l="recent" aria-pressed="false">최근 사용</button></div>
+    <div class="app" id="app" hidden></div>
   </header>
   <div class="hint">끌어서 회전 · 휠/두 손가락으로 확대 · 별을 누르면 신호가 이웃으로 퍼집니다 · 빈 곳을 누르면 해제</div>
   <div class="bar glass">
@@ -186,7 +191,49 @@ document.querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{fi
 document.querySelectorAll(".lens button").forEach(b=>b.addEventListener("click",()=>{lens=b.dataset.l;TOP=topSet(lens);document.querySelectorAll(".lens button").forEach(x=>x.setAttribute("aria-pressed",x===b));if(sel)select(null);else panel();list();if(api)api.lens()}));
 $("q").addEventListener("input",e=>{q=e.target.value.trim().toLowerCase();list()});
 panel();list();
+desktopApp();
 
+/* ---------- 데스크톱 앱: 설치 버튼 · 전역 단축키 · 트레이 ---------- */
+async function desktopApp(){
+ const box=$("app");let dk=null;
+ try{dk=await window.claude?.use?.("desktop")}catch{}
+ if(!dk)return;
+ if(!dk.window||!dk.globalShortcut){ /* 브라우저·패널: 설치/열기 버튼만 */
+  let st="unavailable";try{st=await dk.install.state()}catch{}
+  if(st!=="available"&&!(st==="installed"&&dk.install.open))return;
+  box.hidden=false;const b=document.createElement("button");b.textContent=st==="available"?"앱으로 설치":"앱 열기";box.append(b);
+  const s=document.createElement("span");s.textContent="설치하면 전역 단축키로 어디서든 띄울 수 있습니다";box.append(s);
+  b.onclick=async()=>{try{const r=st==="available"?await dk.install.request():await dk.install.open();s.textContent={installed:"설치됨 — Claude 앱 목록에서 열 수 있습니다",cancelled:"취소됨",unavailable:"이 화면에서는 설치할 수 없습니다",failed:"설치 실패",opened:"앱을 열었습니다"}[r]||r}catch(e){s.textContent="실패: "+e.message}};
+  return}
+ /* 설치된 앱 창 */
+ const ic=document.createElement("canvas");ic.width=ic.height=256;const g=ic.getContext("2d");
+ g.fillStyle="#04050d";g.fillRect(0,0,256,256);const gr=g.createRadialGradient(128,128,0,128,128,128);gr.addColorStop(0,"#2a2f7a");gr.addColorStop(1,"#04050d");g.fillStyle=gr;g.fillRect(0,0,256,256);
+ const pts=[[128,128,"#ffffff",22],[60,82,"#4fd1ff",16],[196,82,"#b48cff",16],[128,206,"#cfe3ff",16]];
+ g.lineWidth=5;pts.slice(1).forEach(([x,y,c])=>{g.strokeStyle=c;g.beginPath();g.moveTo(128,128);g.lineTo(x,y);g.stroke()});
+ pts.forEach(([x,y,c,r])=>{g.shadowColor=c;g.shadowBlur=24;g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()});
+ dk.app?.dock?.setIcon(ic.toDataURL("image/png")).catch(()=>{});
+ dk.window.setOptions({width:1280,height:820,minWidth:420,minHeight:520,backgroundColor:"#04050d"}).catch(()=>{});
+ let plat="";try{plat=await dk.os.platform()}catch{}
+ const WIN=plat==="win32";
+ const OPTS=WIN?["Alt+Shift+Space","Ctrl+Shift+Space","Alt+Shift+N"]:["Ctrl+Alt+Space","Alt+Shift+Space","Ctrl+Shift+Space"];
+ let key=OPTS[0];try{const k=localStorage.getItem("hubKey");if(OPTS.includes(k))key=k}catch{}
+ const toggle=async()=>{try{if(document.hasFocus()&&document.visibilityState==="visible")await dk.window.hide();else await dk.window.show()}catch{}};
+ box.hidden=false;box.textContent="";
+ const lab=document.createElement("span");lab.textContent="띄우기 단축키";
+ const sel=document.createElement("select");sel.setAttribute("aria-label","전역 단축키");OPTS.forEach(o=>{const op=document.createElement("option");op.value=o;op.textContent=o;sel.append(op)});sel.value=key;
+ const btn=document.createElement("button");const msg=document.createElement("span");box.append(lab,sel,btn,msg);
+ if(WIN){const n=document.createElement("span");n.textContent="(Windows는 Ctrl+Alt 조합을 쓸 수 없어 Alt+Shift 계열이 기본)";box.append(n)}
+ let on=false;
+ const reg=async()=>{try{await dk.globalShortcut.unregisterAll();const ok=await dk.globalShortcut.register(key,toggle);on=ok;msg.textContent=ok?"켜짐: ":"다른 프로그램이 이미 쓰는 조합입니다. 다른 조합을 고르세요.";if(ok){const k=document.createElement("kbd");k.textContent=key;msg.append(k)}}catch(e){on=false;msg.textContent=e.message.startsWith("EPERM")?"단축키 권한이 거부됨":"단축키를 켤 수 없음: "+e.message}btn.textContent=on?"단축키 끄기":"단축키 켜기"};
+ const tray=async()=>{try{await dk.tray.set({icon:ic.toDataURL("image/png"),iconIsTemplate:false,title:"세션 연결망",toolTip:"세션 연결망 — "+key,click:()=>dk.window.show().catch(()=>{})})}catch{}};
+ btn.onclick=async()=>{if(on){await dk.globalShortcut.unregisterAll().catch(()=>{});on=false;msg.textContent="꺼짐";btn.textContent="단축키 켜기";return}await reg();await tray()};
+ sel.onchange=async()=>{key=sel.value;try{localStorage.setItem("hubKey",key)}catch{}if(on||(await dk.permissions.state("shortcuts").catch(()=>""))==="granted"){await reg();await tray()}};
+ btn.textContent="단축키 켜기";
+ let ps="";try{ps=await dk.permissions.state("shortcuts")}catch{}
+ if(ps==="granted"){await reg();if((await dk.permissions.state("menu-bar").catch(()=>""))==="granted")await tray()}
+ else if(ps==="denied"){msg.textContent="단축키 권한이 꺼져 있습니다";const m=document.createElement("button");m.textContent="권한 설정";m.onclick=()=>dk.permissions.manage().catch(()=>{});box.append(m)}
+ else msg.textContent="눌러서 켜면 권한을 한 번 묻습니다. 트레이 아이콘이 있어야 창을 닫아도 단축키가 유지됩니다.";
+}
 function initGL(){
  if(!window.THREE)throw new Error("three.js 로드 실패");
  const cv=$("gl"),stage=$("stage");
