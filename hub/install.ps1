@@ -10,7 +10,7 @@ if (-not (Test-Path $Hub)) {
 [Environment]::SetEnvironmentVariable("CLAUDE_HUB", $Hub, "User")
 $Dst = Join-Path $env:USERPROFILE ".claude\skills"
 New-Item -ItemType Directory -Force -Path $Dst | Out-Null
-Get-ChildItem (Join-Path $Hub "skills") -Directory | ForEach-Object {
+Get-ChildItem (Join-Path $Hub ".claude\skills") -Directory | ForEach-Object {
   $link = Join-Path $Dst $_.Name
   if (Test-Path $link) {
     $item = Get-Item $link -Force

@@ -4,4 +4,4 @@ set -e
 HUB="${CLAUDE_HUB:-$HOME/claude-hub}"
 [ -d "$HUB/.git" ] && git -C "$HUB" pull --rebase || git clone https://github.com/kwonyujin119/claude-hub.git "$HUB"
 mkdir -p "$HOME/.claude/skills"
-for d in "$HUB"/skills/*/; do n=$(basename "$d"); ln -sfn "$d" "$HOME/.claude/skills/$n"; echo "연결: /$n"; done
+for d in "$HUB"/.claude/skills/*/; do n=$(basename "$d"); ln -sfn "$d" "$HOME/.claude/skills/$n"; echo "연결: /$n"; done
