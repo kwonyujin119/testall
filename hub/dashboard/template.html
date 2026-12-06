@@ -124,6 +124,16 @@ html,body{height:100%;overflow:hidden}
 .x{width:36px;height:36px;border-radius:50%;border:1px solid var(--rim);background:#ffffff0a;color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
 .hh{font:600 15px "Noto Sans KR";margin:16px 0 4px}.hp{margin:0;color:#c9cdea;font-size:14.5px}.sheet kbd{font:600 12px Sora;padding:1px 6px;border:1px solid var(--rim);border-radius:5px}
 .sheet .how{margin-top:8px}
+@media(min-width:861px){body:has(#panelBox:not([hidden])) .sheet{right:calc(min(360px,32vw) + clamp(14px,3vw,36px) + 12px)}}
+.rcBtn{font:600 12.5px "Noto Sans KR";min-height:34px;padding:0 12px;border-radius:17px;border:1px solid var(--rim);background:#ffffff0a;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:7px;margin:0 0 10px 12px}
+.rcBtn:hover{background:#ffffff1c}.rcBtn::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
+.col.min .rcBtn{display:none}.panel .rcBtn{margin:6px 0 0}
+.rc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100% - 24px));max-height:calc(100% - 40px);overflow:auto;padding:22px 24px;z-index:8;background:rgba(9,11,28,.92)!important}
+.rc h2{margin:0 0 6px;padding-right:40px}.rc .x{position:absolute;right:12px;top:12px}
+.rc ol{margin:8px 0 12px;padding-left:20px;line-height:1.75}.rc h3{font:600 14px "Noto Sans KR";margin:16px 0 4px}
+.rc code{display:block;font:13px ui-monospace,Consolas,monospace;background:#ffffff0d;border:1px solid var(--rim);border-radius:10px;padding:10px 12px;margin:6px 0;white-space:pre-wrap;word-break:break-all}
+.rc .warnbox{border-left:3px solid var(--warn);padding:6px 10px;background:#ff5d7a12;border-radius:6px;font-size:13px}
+body.saver .rc,body.zen .rc{opacity:0!important;pointer-events:none!important}
 button.k{font:inherit;color:inherit;text-align:left;border:0;background:transparent;padding:6px 8px;margin:-6px -8px;border-radius:10px;cursor:pointer}
 button.k:hover{background:#ffffff0d}button.k:focus-visible{outline:2px solid var(--home)}
 body.zen .dock,body.zen .sheet,body.saver .dock,body.saver .sheet{opacity:0!important;pointer-events:none!important}
@@ -185,6 +195,7 @@ h2.sec{font:300 26px/1.1 Sora,"Noto Sans KR";margin:0 0 16px}
   </div>
   <p class="note">스냅샷입니다. 이 페이지는 세션 목록을 직접 불러올 수 없어 /연결망 실행으로 갱신됩니다. 주제 연결(#태그)은 제목·요약에 같은 낱말이 있는 세션끼리 자동으로 이은 것입니다.</p>
   </section>
+  <section class="rc glass" id="rcBox" hidden role="dialog" aria-modal="false" aria-labelledby="rcT"><button class="x" id="rcX" aria-label="닫기"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><h2 id="rcT">Remote Control 켜기</h2><div id="rcBody"></div></section>
   <nav class="dock" aria-label="메뉴">
     <button data-v="search" aria-pressed="false" aria-label="검색" data-tip="검색"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     <button data-v="overview" aria-pressed="false" aria-label="관측 개요" data-tip="관측 개요"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 4v16" stroke="currentColor" stroke-width="2"/></svg></button>
@@ -264,7 +275,7 @@ function _panel(){const P=$("panel");
  if(!sel){const bl=S.filter(n=>n.d.s==="BLOCKED");
   P.innerHTML=`<h2>관측 개요</h2><p>세 성단의 별 ${DATA.length}개가 중심 허브로 이어집니다. 같은 주제를 다룬 세션은 #시냅스로 다시 이어집니다.</p><p class="lab">내 답을 기다리는 별</p><div class="nbs">${bl.map(n=>`<button class="nb" data-i="${n.i}"><span class="dot" style="color:var(--warn)"></span>${esc(n.t)}</button>`).join("")||"<span class='lab'>없음</span>"}</div><p class="lab">주제 시냅스</p><div class="nbs">${T.map(t=>`<button class="nb" data-i="${t.i}">${esc(t.t)} · ${t.nb.length}</button>`).join("")}</div><div class="saverRow"><button class="btn" id="lpBtn" aria-pressed="true">저전력 켜짐</button><span class="lab">다른 창을 쓰면 멈춤 · 초당 30장 · 낮은 해상도</span></div><div class="saverRow"><button class="btn" id="saverGo">화면보호기 시작</button><label class="lab" for="idleSel">자동 시작</label><select id="idleSel"><option value="0">끔</option><option value="3">3분</option><option value="5">5분</option><option value="10">10분</option></select></div>`;bindSaverRow();return}
  const n=sel;let h=`<p class="lab"><span class="dot" style="color:${colorOf(n)}"></span>${{hub:"중심 허브",zone:"성단",ses:"세션",tag:"주제 시냅스"}[n.k]}</p><h2>${esc(n.t)}</h2>`;
- if(n.k==="ses"){const d=n.d;h+=`<p class="lab">${esc(ZN[d.m]?.l)} · ${ST[d.s]||esc(d.s)} · ${esc(fmt(d.u))} · ${d.h?"인계됨":"미인계"}</p><p class="lab">대화 ${n.cnt==null?"미집계":esc(n.cnt)+(d.cap?"+":"")} · 마지막 사용 ${esc(ago(n.age))} <span class="heat"><span style="width:${(n.heat*100).toFixed(0)}%;background:hsl(${250-n.heat*65} 95% 60%)"></span></span></p>${d.n?`<p class="need">필요: ${esc(d.n)}</p>`:""}${d.r?`<p>${esc(d.r)}</p>`:""}<p class="lab">연결</p><div class="nbs">${nbBtns(n)}</div><div class="nbs">${sUrl(d)?`<a class="btn go" href="${sUrl(d)}" target="_blank" rel="noopener">세션 열기 ↗</a>`:""}<button class="btn" id="cp">/이어받기 명령 복사</button></div>${d.m!=="cloud"?`<p class="lab">${esc(ZN[d.m]?.l)} 세션은 그 PC가 켜져 있고 Remote Control이 연결돼 있어야 응답합니다.</p>`:""}`}
+ if(n.k==="ses"){const d=n.d;h+=`<p class="lab">${esc(ZN[d.m]?.l)} · ${ST[d.s]||esc(d.s)} · ${esc(fmt(d.u))} · ${d.h?"인계됨":"미인계"}</p><p class="lab">대화 ${n.cnt==null?"미집계":esc(n.cnt)+(d.cap?"+":"")} · 마지막 사용 ${esc(ago(n.age))} <span class="heat"><span style="width:${(n.heat*100).toFixed(0)}%;background:hsl(${250-n.heat*65} 95% 60%)"></span></span></p>${d.n?`<p class="need">필요: ${esc(d.n)}</p>`:""}${d.r?`<p>${esc(d.r)}</p>`:""}<p class="lab">연결</p><div class="nbs">${nbBtns(n)}</div><div class="nbs">${sUrl(d)?`<a class="btn go" href="${sUrl(d)}" target="_blank" rel="noopener">세션 열기 ↗</a>`:""}<button class="btn" id="cp">/이어받기 명령 복사</button></div>${d.m!=="cloud"?`<p class="lab">${esc(ZN[d.m]?.l)} 세션은 그 PC가 켜져 있고 Remote Control이 연결돼 있어야 응답합니다.</p><button class="rcBtn" data-rc="${d.m}" style="color:${ZN[d.m].css}">Remote Control 켜기</button>`:""}`}
  else if(n.k==="hub")h+=`<p>비공개 git 리포. 인계 카드가 있는 세션만 실선으로 이어집니다. 지금 인계된 세션은 ${handed}개입니다.</p><div class="nbs">${nbBtns(n)}</div>`;
  else h+=`<p class="lab">이어진 별 ${n.nb.length}개</p><div class="nbs">${nbBtns(n)}</div>`;
  h+=`<p><button class="nb" id="clr">선택 해제</button></p>`;P.innerHTML=h;
@@ -277,7 +288,7 @@ $("panel").addEventListener("keydown",e=>{if(e.key==="Enter"){const b=e.target.c
 const colFold={};try{Object.assign(colFold,JSON.parse(localStorage.getItem("hubCols")||"{}"))}catch{}
 const saveFold=()=>{try{localStorage.setItem("hubCols",JSON.stringify(colFold))}catch{}};
 function list(){$("cols").innerHTML=Object.entries(ZN).map(([z,v])=>{let m=S.filter(n=>n.z===z);if(lens==="talk")m=[...m].sort((a,b)=>(b.cnt??-1)-(a.cnt??-1));if(lens==="recent")m=[...m].sort((a,b)=>a.age-b.age);const f=m.filter(matches);
- const mn=colFold[z];return `<div class="col${mn?" min":""}"><h3><button class="colBtn" data-z="${z}" aria-expanded="${!mn}"><span><span class="dot" style="color:${v.css}"></span>${v.l}</span><span style="display:flex;gap:8px;align-items:center"><small>${f.length}/${m.length}</small><svg class="cv" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button></h3>${f.map(n=>{const d=n.d;return `<article class="card glass" data-i="${n.i}" tabindex="0"><h4>${esc(d.t)}</h4><div class="meta"><span style="color:${d.s==="BLOCKED"?"var(--warn)":"inherit"}">${ST[d.s]||esc(d.s)}</span><span>${esc(fmt(d.u))}</span><span>${d.h?"인계됨":"미인계"}</span><span>대화 ${n.cnt==null?"-":esc(n.cnt)}</span><span class="heat" title="최근성"><span style="width:${(n.heat*100).toFixed(0)}%;background:hsl(${250-n.heat*65} 95% 60%)"></span></span></div>${d.n?`<p class="need">필요: ${esc(d.n)}</p>`:d.r?`<p>${esc(d.r)}</p>`:""}${sUrl(d)?`<a class="open" href="${sUrl(d)}" target="_blank" rel="noopener">세션 열기 ↗</a>`:""}</article>`}).join("")||"<p class='meta none'>해당 없음</p>"}</div>`}).join("")}
+ const mn=colFold[z];return `<div class="col${mn?" min":""}"><h3><button class="colBtn" data-z="${z}" aria-expanded="${!mn}"><span><span class="dot" style="color:${v.css}"></span>${v.l}</span><span style="display:flex;gap:8px;align-items:center"><small>${f.length}/${m.length}</small><svg class="cv" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button></h3>${z!=="cloud"?`<button class="rcBtn" data-rc="${z}" style="color:${v.css}">Remote Control 켜기</button>`:""}${f.map(n=>{const d=n.d;return `<article class="card glass" data-i="${n.i}" tabindex="0"><h4>${esc(d.t)}</h4><div class="meta"><span style="color:${d.s==="BLOCKED"?"var(--warn)":"inherit"}">${ST[d.s]||esc(d.s)}</span><span>${esc(fmt(d.u))}</span><span>${d.h?"인계됨":"미인계"}</span><span>대화 ${n.cnt==null?"-":esc(n.cnt)}</span><span class="heat" title="최근성"><span style="width:${(n.heat*100).toFixed(0)}%;background:hsl(${250-n.heat*65} 95% 60%)"></span></span></div>${d.n?`<p class="need">필요: ${esc(d.n)}</p>`:d.r?`<p>${esc(d.r)}</p>`:""}${sUrl(d)?`<a class="open" href="${sUrl(d)}" target="_blank" rel="noopener">세션 열기 ↗</a>`:""}</article>`}).join("")||"<p class='meta none'>해당 없음</p>"}</div>`}).join("")}
 const cols=$("cols");
 cols.addEventListener("click",e=>{const b=e.target.closest(".colBtn");if(!b)return;e.stopPropagation();colFold[b.dataset.z]=!colFold[b.dataset.z];saveFold();list()},true);
 $("colsOpen").onclick=()=>{Object.keys(ZN).forEach(z=>colFold[z]=false);saveFold();list()};
@@ -336,12 +347,27 @@ setInterval(()=>{if(!saving&&idleMin>0&&document.visibilityState==="visible"&&pe
 const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{}};
 const fold=(btn,box,key)=>{const set=m=>{box.classList.toggle("min",m);btn.setAttribute("aria-expanded",!m);store(key,m?"1":"0")};btn.onclick=()=>set(!box.classList.contains("min"));if(store(key)==="1")set(true);return set};
 fold($("foldHead"),HEAD,"hubFoldHead");
+/* ---------- Remote Control 켜기 안내 ---------- */
+const RC_CMD="claude remote-control";
+function rcOpen(z){const pc=ZN[z]?.l.replace(" 로컬","")||"PC";
+ $("rcT").textContent=`${pc} Remote Control 켜기`;
+ $("rcBody").innerHTML=`<p class="warnbox">이 버튼으로 ${esc(pc)}가 바로 켜지지는 않습니다. 웹 페이지는 PC에서 명령을 실행할 수 없고, Remote Control이 꺼진 PC에는 바깥에서 닿을 수 없습니다. <b>${esc(pc)} 앞에서</b> 아래 중 하나를 하세요.</p>
+<h3>방법 1 · Claude 데스크톱 앱 (권장)</h3><ol><li>${esc(pc)}에서 Claude 데스크톱 앱을 엽니다.</li><li>설정 → Claude Code → Remote Control 로 갑니다.</li><li>Remote Control을 켜고, 작업할 폴더를 추가합니다.</li></ol>
+<h3>방법 2 · PowerShell</h3><ol><li>작업할 폴더에서 PowerShell을 엽니다 (폴더 빈 곳에서 Shift + 오른쪽 클릭 → PowerShell 창 열기).</li><li>아래 명령을 붙여 넣고 Enter. 창을 닫으면 Remote Control도 꺼집니다.</li></ol><code id="rcCmd">${RC_CMD}</code><button class="btn" id="rcCp">명령 복사</button>
+<p class="lab" style="margin-top:14px">켜지면 그 PC의 세션이 폰·다른 PC의 Claude 앱 세션 목록에 나타납니다. 홈 폴더 자체나 숨김 폴더는 클라우드 세션에서 쓸 수 없습니다.</p>`;
+ $("rcCp").onclick=async()=>{try{await navigator.clipboard.writeText(RC_CMD);$("rcCp").textContent="복사됨"}catch{$("rcCp").textContent="복사 안 됨 — 위 글자를 직접 복사"}};
+ $("rcBox").hidden=false;$("rcX").focus()}
+const rcClose=()=>{$("rcBox").hidden=true};
+document.addEventListener("click",e=>{const b=e.target.closest(".rcBtn");if(b){e.stopPropagation();rcOpen(b.dataset.rc)}},true);
+$("rcX").onclick=rcClose;
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("rcBox").hidden){e.stopImmediatePropagation();rcClose()}},true);
 /* ---------- 아래 버튼 네 개 ---------- */
 const VIEWS={search:"bar",overview:"panelBox",list:"sheetList",help:"sheetHelp"};
 function barH(){const b=$("bar");document.documentElement.style.setProperty("--barH",b.hidden?"0px":(b.offsetHeight+10)+"px")}
 addEventListener("resize",barH);
 function view(v,on){const el=$(VIEWS[v]);if(!el)return;if(on===undefined)on=el.hidden;
  if(on&&(v==="list"||v==="help")){const o=v==="list"?"help":"list";$(VIEWS[o]).hidden=true}
+ if(on&&innerWidth<=860){if(v==="overview"){$("sheetList").hidden=true;$("sheetHelp").hidden=true}else if(v==="list"||v==="help")$("panelBox").hidden=true}
  el.hidden=!on;
  document.querySelectorAll(".dock button").forEach(b=>b.setAttribute("aria-pressed",!$(VIEWS[b.dataset.v]).hidden));
 document.querySelector(".dock").classList.toggle("on",Object.values(VIEWS).some(id=>!$(id).hidden));
