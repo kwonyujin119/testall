@@ -45,6 +45,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--home);outline-o
 .rk:hover{background:#ffffff0d}.rk i{font:600 13px Sora;color:var(--mut);font-style:normal;text-align:right}
 .rk .nm{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rk .v{font:600 13px Sora;white-space:nowrap;text-align:right}
 .rk .tr{grid-column:2/4;height:4px;border-radius:2px;background:#ffffff12;overflow:hidden}.rk .tr span{display:block;height:100%;border-radius:2px}
+.btn.go{display:inline-flex;align-items:center;text-decoration:none;background:linear-gradient(90deg,#4fd1ff44,#b48cff55);border-color:#cfe3ffaa;box-shadow:0 0 22px #7aa8ff44}
+.card .open{display:inline-block;margin-top:8px;font-size:13px;color:var(--home);text-decoration:none;padding:6px 0;min-height:32px}.card .open:hover{text-decoration:underline}
 .heat{display:inline-block;width:44px;height:5px;border-radius:3px;background:#ffffff14;vertical-align:middle;overflow:hidden}.heat span{display:block;height:100%}
 .fallback{position:absolute;inset:0;display:none;place-items:center;color:var(--mut);padding:24px;text-align:center}
 .band{padding:clamp(28px,4vw,56px) max(4vw,16px)}
@@ -131,6 +133,7 @@ for(let it=0;it<80;it++)for(let i=1;i<nodes.length;i++)for(let j=i+1;j<nodes.len
 const NOW=Math.max(...DATA.map(d=>Date.parse((d.u||"")+(d.u&&d.u.length<=16?":00Z":""))||0));
 S.forEach(n=>{const d=n.d,ts=Date.parse(d.u+(d.u&&d.u.length<=16?":00Z":""));n.age=isFinite(ts)?(NOW-ts)/36e5:999;n.heat=Math.exp(-n.age/30);n.cnt=typeof d.c==="number"?d.c:null});
 const MAXC=Math.max(1,...S.map(n=>n.cnt||0));
+const sUrl=d=>/^session_[A-Za-z0-9]+$/.test(d.id||"")?"https://claude.ai/code/"+d.id:"";
 const ago=h=>h<1?"방금":h<24?`${Math.round(h)}시간 전`:`${Math.round(h/24)}일 전`;
 const talkRank=S.filter(n=>n.cnt!=null).sort((a,b)=>b.cnt-a.cnt);
 const recentRank=[...S].sort((a,b)=>a.age-b.age);
@@ -157,7 +160,7 @@ function panel(){const P=$("panel");
  if(!sel){const bl=S.filter(n=>n.d.s==="BLOCKED");
   P.innerHTML=`<h2>관측 개요</h2><p>세 성단의 별 ${DATA.length}개가 중심 허브로 이어집니다. 같은 주제를 다룬 세션은 #시냅스로 다시 이어집니다.</p><p class="lab">내 답을 기다리는 별</p><div class="nbs">${bl.map(n=>`<button class="nb" data-i="${n.i}"><span class="dot" style="color:var(--warn)"></span>${esc(n.t)}</button>`).join("")||"<span class='lab'>없음</span>"}</div><p class="lab">주제 시냅스</p><div class="nbs">${T.map(t=>`<button class="nb" data-i="${t.i}">${esc(t.t)} · ${t.nb.length}</button>`).join("")}</div>`;return}
  const n=sel;let h=`<p class="lab"><span class="dot" style="color:${colorOf(n)}"></span>${{hub:"중심 허브",zone:"성단",ses:"세션",tag:"주제 시냅스"}[n.k]}</p><h2>${esc(n.t)}</h2>`;
- if(n.k==="ses"){const d=n.d;h+=`<p class="lab">${esc(ZN[d.m]?.l)} · ${ST[d.s]||esc(d.s)} · ${esc(fmt(d.u))} · ${d.h?"인계됨":"미인계"}</p><p class="lab">대화 ${n.cnt==null?"미집계":esc(n.cnt)+(d.cap?"+":"")} · 마지막 사용 ${esc(ago(n.age))} <span class="heat"><span style="width:${(n.heat*100).toFixed(0)}%;background:hsl(${250-n.heat*65} 95% 60%)"></span></span></p>${d.n?`<p class="need">필요: ${esc(d.n)}</p>`:""}${d.r?`<p>${esc(d.r)}</p>`:""}<p class="lab">연결</p><div class="nbs">${nbBtns(n)}</div><button class="btn" id="cp">/이어받기 명령 복사</button>`}
+ if(n.k==="ses"){const d=n.d;h+=`<p class="lab">${esc(ZN[d.m]?.l)} · ${ST[d.s]||esc(d.s)} · ${esc(fmt(d.u))} · ${d.h?"인계됨":"미인계"}</p><p class="lab">대화 ${n.cnt==null?"미집계":esc(n.cnt)+(d.cap?"+":"")} · 마지막 사용 ${esc(ago(n.age))} <span class="heat"><span style="width:${(n.heat*100).toFixed(0)}%;background:hsl(${250-n.heat*65} 95% 60%)"></span></span></p>${d.n?`<p class="need">필요: ${esc(d.n)}</p>`:""}${d.r?`<p>${esc(d.r)}</p>`:""}<p class="lab">연결</p><div class="nbs">${nbBtns(n)}</div><div class="nbs">${sUrl(d)?`<a class="btn go" href="${sUrl(d)}" target="_blank" rel="noopener">세션 열기 ↗</a>`:""}<button class="btn" id="cp">/이어받기 명령 복사</button></div>${d.m!=="cloud"?`<p class="lab">${esc(ZN[d.m]?.l)} 세션은 그 PC가 켜져 있고 Remote Control이 연결돼 있어야 응답합니다.</p>`:""}`}
  else if(n.k==="hub")h+=`<p>비공개 git 리포. 인계 카드가 있는 세션만 실선으로 이어집니다. 지금 인계된 세션은 ${handed}개입니다.</p><div class="nbs">${nbBtns(n)}</div>`;
  else h+=`<p class="lab">이어진 별 ${n.nb.length}개</p><div class="nbs">${nbBtns(n)}</div>`;
  h+=`<p><button class="nb" id="clr">선택 해제</button></p>`;P.innerHTML=h;
@@ -168,9 +171,9 @@ $("panel").addEventListener("keydown",e=>{if(e.key==="Enter"){const b=e.target.c
 
 /* ---------- 목록 ---------- */
 function list(){$("cols").innerHTML=Object.entries(ZN).map(([z,v])=>{let m=S.filter(n=>n.z===z);if(lens==="talk")m=[...m].sort((a,b)=>(b.cnt??-1)-(a.cnt??-1));if(lens==="recent")m=[...m].sort((a,b)=>a.age-b.age);const f=m.filter(matches);
- return `<div class="col"><h3><span><span class="dot" style="color:${v.css}"></span>${v.l}</span><small>${f.length}/${m.length}</small></h3>${f.map(n=>{const d=n.d;return `<article class="card glass" data-i="${n.i}" tabindex="0"><h4>${esc(d.t)}</h4><div class="meta"><span style="color:${d.s==="BLOCKED"?"var(--warn)":"inherit"}">${ST[d.s]||esc(d.s)}</span><span>${esc(fmt(d.u))}</span><span>${d.h?"인계됨":"미인계"}</span><span>대화 ${n.cnt==null?"-":esc(n.cnt)}</span><span class="heat" title="최근성"><span style="width:${(n.heat*100).toFixed(0)}%;background:hsl(${250-n.heat*65} 95% 60%)"></span></span></div>${d.n?`<p class="need">필요: ${esc(d.n)}</p>`:d.r?`<p>${esc(d.r)}</p>`:""}</article>`}).join("")||"<p class='meta'>해당 없음</p>"}</div>`}).join("")}
+ return `<div class="col"><h3><span><span class="dot" style="color:${v.css}"></span>${v.l}</span><small>${f.length}/${m.length}</small></h3>${f.map(n=>{const d=n.d;return `<article class="card glass" data-i="${n.i}" tabindex="0"><h4>${esc(d.t)}</h4><div class="meta"><span style="color:${d.s==="BLOCKED"?"var(--warn)":"inherit"}">${ST[d.s]||esc(d.s)}</span><span>${esc(fmt(d.u))}</span><span>${d.h?"인계됨":"미인계"}</span><span>대화 ${n.cnt==null?"-":esc(n.cnt)}</span><span class="heat" title="최근성"><span style="width:${(n.heat*100).toFixed(0)}%;background:hsl(${250-n.heat*65} 95% 60%)"></span></span></div>${d.n?`<p class="need">필요: ${esc(d.n)}</p>`:d.r?`<p>${esc(d.r)}</p>`:""}${sUrl(d)?`<a class="open" href="${sUrl(d)}" target="_blank" rel="noopener">세션 열기 ↗</a>`:""}</article>`}).join("")||"<p class='meta'>해당 없음</p>"}</div>`}).join("")}
 const cols=$("cols");
-cols.addEventListener("click",e=>{const c=e.target.closest(".card");if(c){select(nodes[+c.dataset.i]);$("stage").scrollIntoView({behavior:RM?"auto":"smooth"})}});
+cols.addEventListener("click",e=>{if(e.target.closest("a"))return;const c=e.target.closest(".card");if(c){select(nodes[+c.dataset.i]);$("stage").scrollIntoView({behavior:RM?"auto":"smooth"})}});
 cols.addEventListener("keydown",e=>{if(e.key==="Enter"){const c=e.target.closest(".card");if(c)c.click()}});
 if(!RM){cols.addEventListener("pointermove",e=>{const c=e.target.closest(".card");if(!c)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`rotateY(${x*10}deg) rotateX(${-y*10}deg) translateZ(6px)`});
  cols.addEventListener("pointerout",e=>{const c=e.target.closest(".card");if(c&&!c.contains(e.relatedTarget))c.style.transform=""})}
