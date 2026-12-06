@@ -1,114 +1,255 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>세션 연결망</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600&family=Noto+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;600&family=Noto+Sans+KR:wght@300;400;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: 관제실 배치도 — 정확하고 조용함
-   IDEA: 세 기지(집·사무실·클라우드)가 가운데 허브 리포로 이어지는 배선도
-   PICTURE: 허브 중심 배선 SVG, 선 굵기=세션 수, 끊긴 선=미인계
-   COLOUR/TYPE: 코발트 띠, 흰 바탕, 검정 글자, 벽돌색은 '막힘'에만; Space Grotesk + Noto Sans KR
-   LAYOUT: 좁은 제목 띠 → 배선도+요약 → 기지별 3열 카드 */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0d12,#e8ebf5);--mut:light-dark(#5b6170,#9aa1b5);--zone:light-dark(#eef2ff,#131a33);--line:light-dark(#d5dbef,#26304f);--co:#1240e0;--warn:#c8371e;--ok:#1a8a52}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE: 관측소 — 조용하고 정밀, 장식은 빛으로만
+   IDEA: 세션은 별, 기기는 성단, 공통 주제는 시냅스. 허브는 중심 항성
+   PICTURE: 회전하는 3D 신경망 성운. 신호 펄스가 연결선을 따라 흐름
+   COLOUR/TYPE: 심우주 #04050d, 집=청록 빛, 사무실=보랏빛, 클라우드=얼음빛, 막힘=분홍 경보; Sora + Noto Sans KR
+   LAYOUT: 전면 3D 무대 위 유리 패널(요약·상세·검색) → 아래 성단별 목록 */
+:root{color-scheme:dark;--bg:#04050d;--ink:#e9ecff;--mut:#8d92b8;--glass:rgba(12,14,34,.58);--rim:rgba(170,180,255,.16);--home:#4fd1ff;--office:#b48cff;--cloud:#cfe3ff;--warn:#ff5d7a}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px)}
-.strip{background:var(--co);color:#fff;padding:14px max(5vw,16px);display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline}
-.strip h1{font:600 clamp(26px,4vw,40px)/1.05 "Space Grotesk","Noto Sans KR",sans-serif;margin:0}
-.strip span{opacity:.85;font-size:14px}
-.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:center}
-.fig{position:relative;min-height:340px;background:var(--zone);border-radius:6px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.k{background:var(--zone);padding:14px 16px;border-radius:6px}.k b{display:block;font:600 34px/1 "Space Grotesk",sans-serif}.k small{color:var(--mut);font-size:14px}
-.k.w b{color:var(--warn)}
-.lead{font-size:17px;max-width:62ch;margin:0 0 16px}
-.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 18px}
-input[type=search]{font:16px inherit;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);flex:1 1 220px;min-height:44px}
-.chip{font:600 14px "Noto Sans KR",sans-serif;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-.chip[aria-pressed=true]{background:var(--co);border-color:var(--co);color:#fff}
-button:focus-visible,input:focus-visible{outline:3px solid var(--co);outline-offset:2px}
-.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.col h2{font:600 20px/1.2 "Space Grotesk","Noto Sans KR",sans-serif;margin:0 0 10px;display:flex;justify-content:space-between}
-.col h2 small{color:var(--mut);font:14px "Noto Sans KR"}
-.card{border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin-bottom:10px;background:var(--bg)}
-.card h3{font-size:16px;margin:0 0 4px;line-height:1.35}
-.meta{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:13px;color:var(--mut);margin-bottom:6px}
-.st{font-weight:700}.st.BLOCKED{color:var(--warn)}.st.WORKING{color:var(--co)}.st.COMPLETED{color:var(--ok)}
-.card p{margin:0;font-size:14px}.need{color:var(--warn);font-weight:600}
-.card .act{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}
-.card .act button{font:13px "Noto Sans KR";min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:4px;background:var(--zone);color:var(--ink);cursor:pointer}
-.empty{color:var(--mut);font-size:14px}
-.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.how div{background:var(--zone);padding:16px;border-radius:6px}.how h3{margin:0 0 6px;font-size:16px}.how code{font-size:14px}
-.note{color:var(--mut);font-size:13px}
-@media(max-width:900px){.top,.cols,.how{grid-template-columns:minmax(0,1fr)}}
-@media (prefers-reduced-motion:no-preference){.flow{stroke-dasharray:6 6;animation:f 1.6s linear infinite}@keyframes f{to{stroke-dashoffset:-12}}}
+.stage{position:relative;height:100vh;min-height:560px;overflow:hidden;background:radial-gradient(ellipse at 30% 20%,#141a4a55,transparent 60%),radial-gradient(ellipse at 80% 80%,#0b3b5a44,transparent 55%),var(--bg)}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}#gl.drag{cursor:grabbing}
+.glass{background:var(--glass);border:1px solid var(--rim);border-radius:14px;backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);box-shadow:0 20px 60px #0008,inset 0 1px 0 #ffffff14}
+.head{position:absolute;left:clamp(14px,3vw,36px);top:clamp(14px,3vw,32px);max-width:min(460px,calc(100% - 28px));padding:18px 20px;pointer-events:auto}
+h1{font:300 clamp(30px,4.4vw,48px)/1.05 Sora,"Noto Sans KR",sans-serif;margin:0 0 4px;letter-spacing:-.01em}
+.snap{color:var(--mut);font-size:13px;margin:0 0 14px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.k b{display:block;font:600 26px/1 Sora,sans-serif}.k small{color:var(--mut);font-size:13px;line-height:1.3;display:block;margin-top:4px}.k.w b{color:var(--warn)}
+.panel{position:absolute;right:clamp(14px,3vw,36px);top:clamp(14px,3vw,32px);width:min(360px,32vw);max-height:calc(100% - 140px);overflow:auto;padding:18px 20px}
+.panel h2{font:600 19px/1.3 Sora,"Noto Sans KR",sans-serif;margin:0 0 6px}
+.panel p{margin:6px 0;font-size:14.5px}.panel .lab{color:var(--mut);font-size:13px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;box-shadow:0 0 10px currentColor;background:currentColor;vertical-align:middle}
+.need{color:var(--warn);font-weight:600}
+.nbs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.nb{font:13px "Noto Sans KR";padding:6px 10px;min-height:34px;border-radius:17px;border:1px solid var(--rim);background:#ffffff0a;color:var(--ink);cursor:pointer}
+.nb:hover{background:#ffffff1c}
+.btn{font:600 14px "Noto Sans KR";min-height:44px;padding:0 16px;border-radius:22px;border:1px solid #ffffff40;background:linear-gradient(180deg,#ffffff22,#ffffff08);color:var(--ink);cursor:pointer}
+.bar{position:absolute;left:50%;bottom:clamp(14px,3vw,28px);transform:translateX(-50%);display:flex;gap:8px;align-items:center;padding:8px;width:min(640px,calc(100% - 28px));flex-wrap:wrap}
+input[type=search]{flex:1 1 200px;font:16px "Noto Sans KR";min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--rim);background:#00000040;color:var(--ink)}
+.chip{font:600 14px "Noto Sans KR";min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--rim);background:transparent;color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--home);outline-offset:2px}
+.labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;left:0;top:0;white-space:nowrap;font-size:12.5px;color:var(--ink);text-shadow:0 0 8px #000,0 0 2px #000;transform:translate(-50%,14px);will-change:transform}
+.lb.z{font:600 15px Sora,"Noto Sans KR";letter-spacing:.02em}.lb.t{color:#c9cff5;font-size:12px;opacity:.8}
+.tip{position:absolute;pointer-events:none;padding:8px 12px;font-size:13.5px;max-width:260px;opacity:0;transition:opacity .15s;z-index:5}
+.hint{position:absolute;left:clamp(14px,3vw,36px);bottom:clamp(80px,9vw,100px);color:var(--mut);font-size:13px;max-width:300px}
+.fallback{position:absolute;inset:0;display:none;place-items:center;color:var(--mut);padding:24px;text-align:center}
+.band{padding:clamp(28px,4vw,56px) max(4vw,16px)}
+.band h2.sec{font:300 28px/1.1 Sora,"Noto Sans KR";margin:0 0 18px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;perspective:900px}
+.col h3{font:600 16px Sora,"Noto Sans KR";margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
+.col h3 small{color:var(--mut);font-weight:400}
+.card{padding:14px 16px;margin-bottom:10px;cursor:pointer;transform-style:preserve-3d;transition:transform .25s,border-color .25s}
+.card:hover{border-color:#ffffff40}
+.card h4{margin:0 0 4px;font-size:15.5px;line-height:1.35}.card p{margin:4px 0 0;font-size:13.5px;color:#c9cdea}
+.meta{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12.5px;color:var(--mut)}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:26px}.how div{padding:16px}.how h3{margin:0 0 6px;font-size:15px}.how code{color:var(--home)}
+.how p{margin:6px 0 0;font-size:14px;color:#c9cdea}
+.note{color:var(--mut);font-size:13px;margin-top:18px}
+@media(max-width:860px){.stage{height:78vh;min-height:520px}.panel{position:relative;right:auto;top:auto;width:auto;max-height:none;margin:14px 16px 0}.head{padding:14px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.cols,.how{grid-template-columns:minmax(0,1fr)}.hint{display:none}.bar .chip{padding:0 12px}.bar input{flex-basis:100%}.head .k:nth-child(n+3){display:none}}
+@media(max-width:860px){.stage{overflow:visible;margin-bottom:0}}
 </style></head><body>
-<header class="strip"><h1>세션 연결망</h1><span id="snap"></span></header>
-<section class="band top">
-  <div><div class="fig"><svg id="net" role="img" aria-label="집 PC, 사무실 PC, 클라우드 세션이 허브 리포로 연결된 배선도"></svg></div><p class="note">벽돌색 점선 = 인계 카드 없음 · 파란 실선 = 허브로 연결됨 · 원 안 숫자 = 세션 수</p></div>
-  <div>
-    <p class="lead" id="lead"></p>
+<section class="stage" id="stage">
+  <canvas id="gl" aria-label="세션 신경망 3D 지도. 끌어서 회전, 휠로 확대, 별을 눌러 선택"></canvas>
+  <div class="labels" id="labels"></div>
+  <div class="fallback" id="fb">3D를 표시할 수 없는 환경입니다. 아래 목록에서 세션을 볼 수 있습니다.</div>
+  <header class="head glass">
+    <h1>세션 연결망</h1>
+    <p class="snap" id="snap"></p>
     <div class="kpis" id="kpis"></div>
-  </div>
-</section>
-<section class="band" style="padding-top:0">
-  <div class="tools">
-    <input type="search" id="q" placeholder="세션 제목·내용 검색" aria-label="세션 검색">
+  </header>
+  <div class="hint">끌어서 회전 · 휠/두 손가락으로 확대 · 별을 누르면 신호가 이웃으로 퍼집니다 · 빈 곳을 누르면 해제</div>
+  <div class="bar glass">
+    <input type="search" id="q" placeholder="세션·주제 검색 (예: 헬멧, 교안)" aria-label="세션 검색">
     <button class="chip" data-f="all" aria-pressed="true">전체</button>
     <button class="chip" data-f="BLOCKED" aria-pressed="false">막힘</button>
     <button class="chip" data-f="nohand" aria-pressed="false">미인계</button>
   </div>
+  <div class="tip glass" id="tip"></div>
+</section>
+<aside class="panel glass" id="panel" aria-live="polite"></aside>
+<section class="band">
+  <h2 class="sec">성단별 세션</h2>
   <div class="cols" id="cols"></div>
-</section>
-<section class="band" style="padding-top:0">
-  <h2 style="font:600 22px 'Space Grotesk','Noto Sans KR';margin:0 0 12px">쓰는 법</h2>
   <div class="how">
-    <div><h3>1. 끝낸 세션에서</h3><code>/인계</code><p>확정 규칙·스크립트·결과 위치를 비공개 허브 리포에 저장하고 push.</p></div>
-    <div><h3>2. 새 세션에서</h3><code>/이어받기 심벌</code><p>허브 카드를 먼저 읽고, 없으면 원본 세션 기록을 직접 읽어 규칙을 복원.</p></div>
-    <div><h3>3. 현황 새로고침</h3><code>/연결망</code><p>클라우드 세션에서 실행하면 이 화면이 최신 세션 목록으로 다시 게시됨.</p></div>
+    <div class="glass"><h3>끝낸 세션에서</h3><code>/인계</code><p>확정 규칙·스크립트·결과 위치를 비공개 허브에 저장하고 push.</p></div>
+    <div class="glass"><h3>새 세션에서</h3><code>/이어받기 주제</code><p>허브 카드 먼저, 없으면 원본 세션 기록에서 규칙 복원.</p></div>
+    <div class="glass"><h3>현황 새로고침</h3><code>/연결망</code><p>클라우드 세션에서 실행하면 이 지도가 최신 목록으로 다시 게시됩니다.</p></div>
   </div>
-  <p class="note" id="foot"></p>
+  <p class="note">스냅샷입니다. 이 페이지는 세션 목록을 직접 불러올 수 없어 /연결망 실행으로 갱신됩니다. 주제 연결(#태그)은 제목·요약에 같은 낱말이 있는 세션끼리 자동으로 이은 것입니다.</p>
 </section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
-const DATA = /*DATA*/[]/*END*/;
-const SNAP = "/*SNAP*/";
-const ZONES=[["home","집 PC 로컬"],["office","사무실 PC 로컬"],["cloud","클라우드"]];
+const DATA=/*DATA*/[]/*END*/;
+const SNAP="/*SNAP*/";
+const ZN={home:{l:"집 PC 로컬",c:0x4fd1ff,css:"var(--home)"},office:{l:"사무실 PC 로컬",c:0xb48cff,css:"var(--office)"},cloud:{l:"클라우드",c:0xcfe3ff,css:"var(--cloud)"}};
 const ST={BLOCKED:"막힘",WORKING:"진행",COMPLETED:"완료"};
+const KW=["소방","지휘","교안","헬멧","복장","플랫폼","대시보드","질문","심벌","로드맵","사진","UI","엑셀","문서","영상","훈련","배포","스킬","HTML","프롬프트"];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=u=>u?u.slice(5,16).replace("T"," "):"";
-let filter="all",q="";
-const by=z=>DATA.filter(d=>d.m===z);
-const blocked=DATA.filter(d=>d.s==="BLOCKED").length, handed=DATA.filter(d=>d.h).length;
-document.getElementById("snap").textContent=SNAP?`스냅샷 ${SNAP} · 세션 ${DATA.length}개`:"데이터 없음 — /연결망 으로 채우기";
-document.getElementById("lead").textContent=DATA.length?`세 곳의 세션 ${DATA.length}개가 이미 한 목록에 보입니다. 끊긴 건 결과물입니다: 인계 카드가 있는 세션 ${handed}개, 나머지는 결과가 그 세션 안에만 있습니다.`:"아직 세션 데이터가 없습니다.";
-document.getElementById("kpis").innerHTML=[
- [DATA.length,"전체 세션",""],[blocked,"내 답을 기다리는 세션","w"],[handed,"인계 카드 있음",""],[DATA.length-handed,"미인계 (다른 세션에서 못 씀)","w"]
-].map(([n,l,c])=>`<div class="k ${c}"><b>${n}</b><small>${l}</small></div>`).join("");
-const svg=document.getElementById("net");
-const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight,cx=W/2,cy=H*0.44,r=Math.min(W,H)*0.36,sm=W<520;
- const dx=Math.min(r*1.1,W/2-62);const pos=[[cx-dx,cy-r*0.55],[cx+dx,cy-r*0.55],[cx,cy+r*0.62]];
- let s="";
- ZONES.forEach(([z,l],i)=>{const [x,y]=pos[i],n=by(z).length,h=by(z).filter(d=>d.h).length,w=2+Math.min(n,14)*0.6;
-  s+=`<line x1="${x}" y1="${y}" x2="${cx}" y2="${cy}" stroke="var(--line)" stroke-width="${w+6}" stroke-linecap="round"/>`;
-  s+=`<line class="${h?"flow":""}" x1="${x}" y1="${y}" x2="${cx}" y2="${cy}" stroke="${h?"var(--co)":"var(--warn)"}" stroke-width="2" stroke-dasharray="${h?"":"3 7"}"/>`;});
- ZONES.forEach(([z,l],i)=>{const [x,y]=pos[i],n=by(z).length,b=by(z).filter(d=>d.s==="BLOCKED").length,R=sm?30:40;
-  s+=`<circle cx="${x}" cy="${y+4}" r="${R}" fill="rgba(0,0,0,.12)"/><circle cx="${x}" cy="${y}" r="${R}" fill="var(--bg)" stroke="var(--co)" stroke-width="3"/>`;
-  s+=`<text x="${x}" y="${y+8}" text-anchor="middle" font-family="Space Grotesk" font-weight="600" font-size="${sm?20:26}" fill="var(--ink)">${n}</text>`;
-  s+=`<text x="${x}" y="${y+R+20}" text-anchor="middle" font-size="${sm?12:14}" font-weight="700" fill="var(--ink)">${l}</text>`;
-  if(b)s+=`<text x="${x}" y="${y+R+38}" text-anchor="middle" font-size="12" fill="var(--warn)">막힘 ${b}</text>`;});
- const hw=sm?84:120;
- s+=`<rect x="${cx-hw/2}" y="${cy-24}" width="${hw}" height="48" rx="6" fill="var(--co)"/><text x="${cx}" y="${cy-2}" text-anchor="middle" fill="#fff" font-family="Space Grotesk" font-weight="600" font-size="${sm?13:16}">claude-hub</text><text x="${cx}" y="${cy+15}" text-anchor="middle" fill="#fff" font-size="11" opacity=".85">비공개 git 리포</text>`;
- svg.innerHTML=s;};
-const ro=new ResizeObserver(draw);ro.observe(svg);
-const render=()=>{document.getElementById("cols").innerHTML=ZONES.map(([z,l])=>{
-  const list=by(z).filter(d=>(filter==="all"||(filter==="nohand"?!d.h:d.s===filter))&&(!q||(d.t+d.r+d.n).toLowerCase().includes(q)));
-  return `<div class="col"><h2>${l}<small>${list.length}/${by(z).length}</small></h2>${list.map(d=>`<article class="card"><h3>${esc(d.t)}</h3><div class="meta"><span class="st ${esc(d.s)}">${ST[d.s]||esc(d.s)}</span><span>${fmt(d.u)}</span><span>${d.h?"인계됨":"미인계"}</span></div>${d.n?`<p class="need">필요: ${esc(d.n)}</p>`:""}${d.r?`<p>${esc(d.r)}</p>`:""}<div class="act"><button data-c="/이어받기 ${esc(d.t)}">이어받기 명령 복사</button></div></article>`).join("")||`<p class="empty">해당 세션 없음</p>`}</div>`}).join("");};
-render();
-document.querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{filter=b.dataset.f;document.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===b));render();}));
-document.getElementById("q").addEventListener("input",e=>{q=e.target.value.trim().toLowerCase();render();});
-document.getElementById("cols").addEventListener("click",async e=>{const b=e.target.closest("button[data-c]");if(!b)return;try{await navigator.clipboard.writeText(b.dataset.c);b.textContent="복사됨";}catch{b.textContent=b.dataset.c;}});
-document.getElementById("foot").textContent="이 화면은 스냅샷입니다. 페이지가 세션 API를 직접 부를 수 없어서, 클라우드 세션에서 /연결망 을 실행해야 갱신됩니다.";
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $=id=>document.getElementById(id);
+
+/* ---------- 그래프 ---------- */
+const nodes=[],edges=[];
+const add=o=>{o.i=nodes.length;o.nb=[];o.ed=[];o.f=0;nodes.push(o);return o};
+const link=(a,b,w)=>{const e={a:a.i,b:b.i,w};edges.push(e);a.nb.push(b.i);b.nb.push(a.i);a.ed.push(edges.length-1);b.ed.push(edges.length-1)};
+const hub=add({k:"hub",t:"claude-hub",c:0xffffff,s:54});
+const Z={};
+Object.entries(ZN).forEach(([z,v])=>{Z[z]=add({k:"zone",z,t:v.l,c:v.c,s:42});link(hub,Z[z],3)});
+const S=DATA.map(d=>{const n=add({k:"ses",d,t:d.t,z:d.m,c:d.s==="BLOCKED"?0xff5d7a:(ZN[d.m]?.c??0xffffff),s:d.s==="BLOCKED"?22:16});if(Z[d.m])link(Z[d.m],n,1);return n});
+const tags={};
+S.forEach(n=>{const x=n.d.t+" "+(n.d.r||"")+" "+(n.d.n||"");KW.forEach(k=>{if(x.includes(k))(tags[k]=tags[k]||[]).push(n)})});
+const T=Object.entries(tags).filter(([,a])=>a.length>=2).map(([k,a])=>{const t=add({k:"tag",t:"#"+k,c:0xe8e2ff,s:11});a.forEach(n=>link(n,t,0));return t});
+
+/* 배치: 성단 → 별 → 시냅스, 그리고 반발로 정리 */
+const V=(x,y,z)=>({x,y,z});
+hub.p=V(0,0,0);
+["home","office","cloud"].forEach((z,j)=>{const a=j/3*Math.PI*2+0.4;Z[z].p=V(Math.cos(a)*330,[80,-60,20][j],Math.sin(a)*330)});
+Object.keys(Z).forEach(z=>{const m=S.filter(n=>n.z===z),c=Z[z].p,L=Math.hypot(c.x,c.y,c.z)||1,R=70+m.length*6;
+ m.forEach((n,i)=>{const y=1-(i+.5)/m.length*2,r=Math.sqrt(1-y*y),th=i*2.39996;n.p=V(c.x+c.x/L*40+Math.cos(th)*r*R,c.y+y*R,c.z+c.z/L*40+Math.sin(th)*r*R)})});
+T.forEach((t,i)=>{const ns=t.nb.map(j=>nodes[j]);const m=ns.reduce((s,n)=>({x:s.x+n.p.x/ns.length,y:s.y+n.p.y/ns.length,z:s.z+n.p.z/ns.length}),V(0,0,0));t.p=V(m.x*.55,m.y+(i%2?1:-1)*(90+i*8),m.z*.55)});
+for(let it=0;it<80;it++)for(let i=1;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){const a=nodes[i].p,b=nodes[j].p,dx=a.x-b.x,dy=a.y-b.y,dz=a.z-b.z,d=Math.hypot(dx,dy,dz)||1,min=46;
+ if(d<min){const k=(min-d)/d*.5,ma=nodes[i].k==="zone"?0:1,mb=nodes[j].k==="zone"?0:1;a.x+=dx*k*ma;a.y+=dy*k*ma;a.z+=dz*k*ma;b.x-=dx*k*mb;b.y-=dy*k*mb;b.z-=dz*k*mb}}
+
+/* ---------- 상태 ---------- */
+let sel=null,hov=null,filter="all",q="";
+const matches=n=>{if(n.k!=="ses")return true;const d=n.d;
+ if(filter==="BLOCKED"&&d.s!=="BLOCKED")return false;if(filter==="nohand"&&d.h)return false;
+ if(q&&!(d.t+" "+(d.r||"")+" "+(d.n||"")).toLowerCase().includes(q))return false;return true};
+const blocked=DATA.filter(d=>d.s==="BLOCKED").length,handed=DATA.filter(d=>d.h).length;
+$("snap").textContent=SNAP&&!SNAP.startsWith("/*")?`스냅샷 ${SNAP} · 별 ${DATA.length} · 시냅스 ${T.length}`:"데이터 없음 — /연결망 으로 채우기";
+$("kpis").innerHTML=[[DATA.length,"세션",""],[blocked,"내 답 대기","w"],[handed,"인계됨",""],[DATA.length-handed,"미인계","w"]].map(([n,l,c])=>`<div class="k ${c}"><b>${n}</b><small>${l}</small></div>`).join("");
+
+/* ---------- 패널 ---------- */
+const colorOf=n=>n.k==="ses"?(n.d.s==="BLOCKED"?"var(--warn)":ZN[n.z]?.css):n.k==="zone"?ZN[n.z].css:"#e8e2ff";
+const nbBtns=n=>n.nb.map(j=>nodes[j]).sort((a,b)=>a.k.localeCompare(b.k)).map(m=>`<button class="nb" data-i="${m.i}"><span class="dot" style="color:${colorOf(m)}"></span>${esc(m.t)}</button>`).join("");
+function panel(){const P=$("panel");
+ if(!sel){const bl=S.filter(n=>n.d.s==="BLOCKED");
+  P.innerHTML=`<h2>관측 개요</h2><p>세 성단의 별 ${DATA.length}개가 중심 허브로 이어집니다. 같은 주제를 다룬 세션은 #시냅스로 다시 이어집니다.</p><p class="lab">내 답을 기다리는 별</p><div class="nbs">${bl.map(n=>`<button class="nb" data-i="${n.i}"><span class="dot" style="color:var(--warn)"></span>${esc(n.t)}</button>`).join("")||"<span class='lab'>없음</span>"}</div><p class="lab">주제 시냅스</p><div class="nbs">${T.map(t=>`<button class="nb" data-i="${t.i}">${esc(t.t)} · ${t.nb.length}</button>`).join("")}</div>`;return}
+ const n=sel;let h=`<p class="lab"><span class="dot" style="color:${colorOf(n)}"></span>${{hub:"중심 허브",zone:"성단",ses:"세션",tag:"주제 시냅스"}[n.k]}</p><h2>${esc(n.t)}</h2>`;
+ if(n.k==="ses"){const d=n.d;h+=`<p class="lab">${esc(ZN[d.m]?.l)} · ${ST[d.s]||esc(d.s)} · ${esc(fmt(d.u))} · ${d.h?"인계됨":"미인계"}</p>${d.n?`<p class="need">필요: ${esc(d.n)}</p>`:""}${d.r?`<p>${esc(d.r)}</p>`:""}<p class="lab">연결</p><div class="nbs">${nbBtns(n)}</div><button class="btn" id="cp">/이어받기 명령 복사</button>`}
+ else if(n.k==="hub")h+=`<p>비공개 git 리포. 인계 카드가 있는 세션만 실선으로 이어집니다. 지금 인계된 세션은 ${handed}개입니다.</p><div class="nbs">${nbBtns(n)}</div>`;
+ else h+=`<p class="lab">이어진 별 ${n.nb.length}개</p><div class="nbs">${nbBtns(n)}</div>`;
+ h+=`<p><button class="nb" id="clr">선택 해제</button></p>`;P.innerHTML=h;
+ const cp=$("cp");if(cp)cp.onclick=async()=>{const c="/이어받기 "+n.d.t;try{await navigator.clipboard.writeText(c);cp.textContent="복사됨"}catch{cp.textContent=c}};
+ const cl=$("clr");if(cl)cl.onclick=()=>select(null);}
+$("panel").addEventListener("click",e=>{const b=e.target.closest(".nb[data-i]");if(b)select(nodes[+b.dataset.i])});
+
+/* ---------- 목록 ---------- */
+function list(){$("cols").innerHTML=Object.entries(ZN).map(([z,v])=>{const m=S.filter(n=>n.z===z),f=m.filter(matches);
+ return `<div class="col"><h3><span><span class="dot" style="color:${v.css}"></span>${v.l}</span><small>${f.length}/${m.length}</small></h3>${f.map(n=>{const d=n.d;return `<article class="card glass" data-i="${n.i}" tabindex="0"><h4>${esc(d.t)}</h4><div class="meta"><span style="color:${d.s==="BLOCKED"?"var(--warn)":"inherit"}">${ST[d.s]||esc(d.s)}</span><span>${esc(fmt(d.u))}</span><span>${d.h?"인계됨":"미인계"}</span></div>${d.n?`<p class="need">필요: ${esc(d.n)}</p>`:d.r?`<p>${esc(d.r)}</p>`:""}</article>`}).join("")||"<p class='meta'>해당 없음</p>"}</div>`}).join("")}
+const cols=$("cols");
+cols.addEventListener("click",e=>{const c=e.target.closest(".card");if(c){select(nodes[+c.dataset.i]);$("stage").scrollIntoView({behavior:RM?"auto":"smooth"})}});
+cols.addEventListener("keydown",e=>{if(e.key==="Enter"){const c=e.target.closest(".card");if(c)c.click()}});
+if(!RM){cols.addEventListener("pointermove",e=>{const c=e.target.closest(".card");if(!c)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`rotateY(${x*10}deg) rotateX(${-y*10}deg) translateZ(6px)`});
+ cols.addEventListener("pointerout",e=>{const c=e.target.closest(".card");if(c&&!c.contains(e.relatedTarget))c.style.transform=""})}
+
+/* ---------- 3D ---------- */
+let api=null;
+try{api=initGL()}catch(err){$("fb").style.display="grid";console.warn(err)}
+function select(n){sel=n;panel();if(api)api.focus(n)}
+document.querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{filter=b.dataset.f;document.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===b));list()}));
+$("q").addEventListener("input",e=>{q=e.target.value.trim().toLowerCase();list()});
+panel();list();
+
+function initGL(){
+ if(!window.THREE)throw new Error("three.js 로드 실패");
+ const cv=$("gl"),stage=$("stage");
+ const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+ const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x04050d,0.00055);
+ const cam=new THREE.PerspectiveCamera(55,1,1,6000);
+ const glow=(()=>{const c=document.createElement("canvas");c.width=c.height=128;const g=c.getContext("2d"),r=g.createRadialGradient(64,64,0,64,64,64);
+  r.addColorStop(0,"rgba(255,255,255,1)");r.addColorStop(.12,"rgba(255,255,255,.95)");r.addColorStop(.3,"rgba(255,255,255,.35)");r.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=r;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})();
+ /* 별 배경 + 성운 */
+ const sp=new Float32Array(2600*3);for(let i=0;i<2600;i++){const r=900+Math.random()*2200,t=Math.random()*Math.PI*2,u=Math.acos(2*Math.random()-1);sp[i*3]=r*Math.sin(u)*Math.cos(t);sp[i*3+1]=r*Math.cos(u);sp[i*3+2]=r*Math.sin(u)*Math.sin(t)}
+ const sg=new THREE.BufferGeometry();sg.setAttribute("position",new THREE.BufferAttribute(sp,3));
+ const stars=new THREE.Points(sg,new THREE.PointsMaterial({size:2.2,map:glow,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,color:0xbfc8ff,opacity:.8}));scene.add(stars);
+ [[0x3a1f8a,-500,200,-700,1300],[0x0b5a7a,600,-250,-500,1100],[0x5a1a6a,100,400,600,900],[0x123a8a,-300,-300,500,1000]].forEach(([c,x,y,z,s])=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:glow,color:c,transparent:true,opacity:.28,depthWrite:false,blending:THREE.AdditiveBlending}));m.position.set(x,y,z);m.scale.set(s,s,1);scene.add(m)});
+ /* 노드 */
+ const group=new THREE.Group();scene.add(group);
+ nodes.forEach((n,i)=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:glow,color:n.c,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0}));
+  m.position.set(n.p.x,n.p.y,n.p.z);m.userData.n=n;n.m=m;n.o=0;n.born=i*22;group.add(m)});
+ /* 연결선 */
+ const ep=new Float32Array(edges.length*6),ec=new Float32Array(edges.length*6);
+ edges.forEach((e,i)=>{const a=nodes[e.a].p,b=nodes[e.b].p;ep.set([a.x,a.y,a.z,b.x,b.y,b.z],i*6)});
+ const eg=new THREE.BufferGeometry();eg.setAttribute("position",new THREE.BufferAttribute(ep,3));eg.setAttribute("color",new THREE.BufferAttribute(ec,3));
+ scene.add(new THREE.LineSegments(eg,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})));
+ const col=new THREE.Color(),cA=new THREE.Color(),cB=new THREE.Color();
+ /* 신호 펄스 */
+ const PN=320,pp=new Float32Array(PN*3),pc=new Float32Array(PN*3),pulses=[];
+ const pg=new THREE.BufferGeometry();pg.setAttribute("position",new THREE.BufferAttribute(pp,3));pg.setAttribute("color",new THREE.BufferAttribute(pc,3));
+ scene.add(new THREE.Points(pg,new THREE.PointsMaterial({size:14,map:glow,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})));
+ const fire=(ei,from,depth)=>{if(pulses.length>=PN)return;const e=edges[ei];pulses.push({e:ei,from,to:e.a===from?e.b:e.a,t:0,sp:.012+Math.random()*.01+(depth>0?.01:0),depth})};
+ const cascade=n=>{n.f=1;n.ed.forEach(ei=>fire(ei,n.i,2))};
+ /* 카메라 */
+ const base=()=>{const a=stage.clientWidth/stage.clientHeight;return a<1?Math.min(1700,860/a*1.05):860};
+ const C={th:.9,ph:1.15,rad:RM?860:1900,trad:860,tg:new THREE.Vector3(),ttg:new THREE.Vector3(),idle:0};
+ const ptr=new Map();let down=null,moved=0,pinch=0;
+ cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});down={x:e.clientX,y:e.clientY};moved=0;cv.classList.add("drag");C.idle=0});
+ cv.addEventListener("pointermove",e=>{const p=ptr.get(e.pointerId);
+  if(p){const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
+   if(ptr.size===1){C.th-=dx*.005;C.ph=Math.max(.25,Math.min(2.9,C.ph-dy*.005))}
+   else if(ptr.size===2){const [a,b]=[...ptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch)C.trad=Math.max(160,Math.min(1800,C.trad*pinch/d));pinch=d}
+   C.idle=0}else hover(e)});
+ const up=e=>{ptr.delete(e.pointerId);if(ptr.size<2)pinch=0;cv.classList.remove("drag");if(e.pointerType==="touch")$("tip").style.opacity=0;if(down&&moved<6&&e.type==="pointerup"){const h=pick(e);select(h)}down=null};
+ cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);cv.addEventListener("pointerleave",()=>{hov=null;$("tip").style.opacity=0});
+ cv.addEventListener("wheel",e=>{e.preventDefault();C.trad=Math.max(160,Math.min(1800,C.trad*(1+e.deltaY*.001)));C.idle=0},{passive:false});
+ const rc=new THREE.Raycaster(),mv=new THREE.Vector2();
+ const pick=e=>{const r=cv.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);rc.setFromCamera(mv,cam);const h=rc.intersectObjects(group.children);return h.length?h[0].object.userData.n:null};
+ function hover(e){const n=pick(e),tip=$("tip");hov=n;cv.style.cursor=n?"pointer":"grab";
+  if(!n){tip.style.opacity=0;return}const r=stage.getBoundingClientRect();
+  tip.textContent="";const b=document.createElement("b");b.textContent=n.t;tip.appendChild(b);
+  const s=document.createElement("div");s.style.color="var(--mut)";s.textContent=n.k==="ses"?`${ZN[n.z]?.l||""} · ${ST[n.d.s]||n.d.s}${n.d.n?" · 답 필요":""}`:`연결 ${n.nb.length}`;tip.appendChild(s);
+  tip.style.left=Math.min(e.clientX-r.left+16,r.width-270)+"px";tip.style.top=(e.clientY-r.top+16)+"px";tip.style.opacity=1}
+ /* 라벨 */
+ const LB=$("labels"),lab=new Map();
+ const label=n=>{let d=lab.get(n.i);if(!d){d=document.createElement("div");d.className="lb "+(n.k==="zone"||n.k==="hub"?"z":n.k==="tag"?"t":"");d.textContent=n.t;LB.appendChild(d);lab.set(n.i,d)}return d};
+ const v=new THREE.Vector3();
+ const resize=()=>{const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(!sel)C.trad=base()};
+ new ResizeObserver(resize).observe(stage);resize();
+ let t0=performance.now(),last=t0,amb=0;
+ function frame(now){const dt=Math.min(50,now-last);last=now;const el=now-t0;C.idle+=dt;
+  if(!RM&&C.idle>2500&&!sel)C.th+=dt*.00006;
+  C.rad+=(C.trad-C.rad)*.06;C.tg.lerp(C.ttg,.06);
+  cam.position.set(C.tg.x+C.rad*Math.sin(C.ph)*Math.cos(C.th),C.tg.y+C.rad*Math.cos(C.ph),C.tg.z+C.rad*Math.sin(C.ph)*Math.sin(C.th));cam.lookAt(C.tg);
+  stars.rotation.y+=RM?0:dt*.000008;
+  const hl=sel?new Set([sel.i,...sel.nb]):null;
+  /* 노드 */
+  nodes.forEach(n=>{const on=el>n.born||RM,match=matches(n);let tgt=on?1:0;
+   if(hl)tgt*=hl.has(n.i)?1:.12;else if(!match)tgt*=.12;
+   n.o+=(tgt-n.o)*.08;n.f*=.94;
+   const breathe=RM?1:1+Math.sin(el*.002+n.i)*.06,s=n.s*breathe*(1+n.f*.9)*(n===hov?1.35:1)*(n===sel?1.5:1);
+   n.m.scale.set(s,s,1);n.m.material.opacity=Math.min(1,n.o)});
+  /* 연결선 색 */
+  edges.forEach((e,i)=>{const a=nodes[e.a],b=nodes[e.b];cA.setHex(a.c);cB.setHex(b.c);
+   let k=[.16,.34,.0,.7][e.w===0?0:e.w===1?1:3];k*=Math.min(a.o,b.o);
+   if(hl)k=(e.a===sel.i||e.b===sel.i)?.95:k*.15;
+   ec[i*6]=cA.r*k;ec[i*6+1]=cA.g*k;ec[i*6+2]=cA.b*k;ec[i*6+3]=cB.r*k;ec[i*6+4]=cB.g*k;ec[i*6+5]=cB.b*k});
+  eg.attributes.color.needsUpdate=true;
+  /* 펄스 */
+  if(!RM){amb+=dt;while(amb>140){amb-=140;const ei=Math.random()*edges.length|0,e=edges[ei];fire(ei,Math.random()<.5?e.a:e.b,0)}}
+  for(let i=pulses.length-1;i>=0;i--){const p=pulses[i];p.t+=p.sp*dt/16;
+   if(p.t>=1){const n=nodes[p.to];n.f=Math.max(n.f,p.depth>0?1:.35);if(p.depth>0)n.ed.forEach(ei=>{if(ei!==p.e)fire(ei,n.i,p.depth-1)});pulses.splice(i,1)}}
+  pp.fill(0);pc.fill(0);
+  pulses.forEach((p,i)=>{const a=nodes[p.from].p,b=nodes[p.to].p,t=p.t,e=t*t*(3-2*t);pp[i*3]=a.x+(b.x-a.x)*e;pp[i*3+1]=a.y+(b.y-a.y)*e;pp[i*3+2]=a.z+(b.z-a.z)*e;
+   col.setHex(nodes[p.to].c);const k=(p.depth>0?1:.55)*Math.sin(Math.PI*t);pc[i*3]=col.r*k;pc[i*3+1]=col.g*k;pc[i*3+2]=col.b*k});
+  pg.attributes.position.needsUpdate=true;pg.attributes.color.needsUpdate=true;pg.setDrawRange(0,pulses.length);
+  /* 라벨 */
+  const w=stage.clientWidth,h=stage.clientHeight;
+  nodes.forEach(n=>{const show=n.o>.3&&((n.k==="hub"||n.k==="zone")||(n.k==="tag"&&(w>600||(hl&&hl.has(n.i))))||(hl&&hl.has(n.i))||(q&&matches(n))||n===hov||(filter==="BLOCKED"&&matches(n)));
+   const d=lab.get(n.i);if(!show){if(d)d.style.opacity=0;return}
+   const L=label(n);v.set(n.p.x,n.p.y,n.p.z).project(cam);if(v.z>1){L.style.opacity=0;return}
+   L.style.transform=`translate(${(v.x+1)/2*w}px,${(1-v.y)/2*h}px) translate(-50%,${n.s*.35+6}px)`;L.style.opacity=Math.min(1,n.o)*(hl&&!hl.has(n.i)?.2:1)});
+  R.render(scene,cam);requestAnimationFrame(frame)}
+ requestAnimationFrame(frame);
+ return{focus(n){if(!n){C.ttg.set(0,0,0);C.trad=base();return}C.ttg.set(n.p.x*.6,n.p.y*.6,n.p.z*.6);C.trad=base()*(n.k==="ses"||n.k==="tag"?.5:n.k==="zone"?.62:1);C.idle=0;cascade(n)}};
+}
 }
 </script></body></html>

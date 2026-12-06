@@ -17,7 +17,7 @@
 | `install.sh` | 클라우드 환경 설정 스크립트 / macOS·Linux 용 |
 | `template/` | claude-hub 리포 초기 구조 (index.md, handoffs/, scripts/) |
 | `machines.json` | machine-id → 기기 이름 |
-| `dashboard/template.html` | 연결망 대시보드 화면 |
+| `dashboard/template.html` | 연결망 대시보드: 3D 우주 신경망(three.js), 신호 펄스·주제 시냅스·검색·필터, 아래 목록 연동 |
 
 ## 설치 순서
 1. 비공개 리포 `claude-hub` 생성 후 이 폴더의 `skills/`, `machines.json`, `dashboard/`, `install.*`, `template/*` 를 그 리포 루트에 복사.
