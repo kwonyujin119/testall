@@ -125,6 +125,13 @@ html,body{height:100%;overflow:hidden}
 .hh{font:600 15px "Noto Sans KR";margin:16px 0 4px}.hp{margin:0;color:#c9cdea;font-size:14.5px}.sheet kbd{font:600 12px Sora;padding:1px 6px;border:1px solid var(--rim);border-radius:5px}
 .sheet .how{margin-top:8px}
 .rcSw{display:flex;gap:8px;margin-top:12px}
+.loc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;max-height:min(34vh,300px);overflow:auto}
+.loc>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.loc button{display:flex;align-items:center;gap:7px;min-height:26px;padding:0 6px;border:0;border-radius:8px;background:none;color:var(--ink);font:12.5px "Noto Sans KR";text-align:left;cursor:pointer;min-width:0}
+.loc button:hover{background:#ffffff12}.loc button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.loc i{flex:none;width:8px;height:8px;border-radius:50%;background:#59607e}
+.loc .on i{background:#7dffb5;box-shadow:0 0 8px #7dffb5}.loc .off{color:var(--mut)}
+.head.min .loc{display:none}
 .rcSw button{flex:1;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px;padding:0 8px 0 14px;border-radius:20px;border:1px solid var(--rim);background:#ffffff08;color:var(--ink);font:600 13px "Noto Sans KR";cursor:pointer;transition:background .25s,border-color .25s}
 .rcSw button i{width:38px;height:22px;border-radius:11px;background:#ffffff1a;position:relative;flex:none;transition:background .25s}
 .rcSw button i::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#c9cee8;transition:transform .25s cubic-bezier(.2,.8,.2,1),background .25s}
@@ -170,6 +177,7 @@ h2.sec{font:300 26px/1.1 Sora,"Noto Sans KR";margin:0 0 16px}
     <p class="snap" id="snap"></p>
     <div class="kpis" id="kpis"></div>
     <div class="rcSw" id="rcSw"><button data-z="home" role="switch" aria-checked="false" disabled><span>집 PC</span><i></i></button><button data-z="office" role="switch" aria-checked="false" disabled><span>사무실 PC</span><i></i></button></div>
+    <div class="loc" id="loc"></div>
     <div class="lens" role="group" aria-label="보기 방식"><button data-l="none" aria-pressed="true">기본</button><button data-l="talk" aria-pressed="false">대화 많은 순</button><button data-l="recent" aria-pressed="false">최근 사용</button></div>
     <div class="app" id="app" hidden></div>
   </header>
@@ -381,6 +389,11 @@ if(store("hubZen")==="1")zen(true);
 addEventListener("keydown",e=>{if(e.target.closest("input,select,textarea"))return;if(e.key==="h"||e.key==="H"||e.key==="ㅗ"){zen(!document.body.classList.contains("zen"))}else if(e.key==="Escape"){const open=["sheetList","sheetHelp","bar"].find(id=>!$(id).hidden);if(open)view(Object.keys(VIEWS).find(k=>VIEWS[k]===open),false);else if(sel)select(null);else view("overview",false)}});
 
 /* ---------- 데스크톱 앱: 설치 버튼 · 전역 단축키 · 트레이 ---------- */
+/* ---------- 로컬 세션 · RC 점 ---------- */
+(function(){const box=$("loc");if(!box)return;
+ box.innerHTML=["home","office"].map(z=>{const m=S.filter(n=>n.z===z).sort((a,b)=>(b.d.rc==="on")-(a.d.rc==="on")||String(b.d.u).localeCompare(String(a.d.u)));
+  return `<div>${m.map(n=>`<button class="${n.d.rc==="on"?"on":"off"}" data-i="${n.i}" title="${esc(n.d.t)}"><i></i><span>${esc(n.d.t)}</span></button>`).join("")}</div>`}).join("");
+ box.addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(b)select(nodes[+b.dataset.i])})})();
 /* ---------- 원격 스위치: K-Brain 저장소(db)로 켜기/끄기 요청 → 그 PC 의 K-Brain 앱이 실행 ---------- */
 const RCZ=["home","office"];
 const RCS={db:null,want:{},st:{},ready:false,agent:null};
