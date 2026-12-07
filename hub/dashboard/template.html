@@ -395,6 +395,13 @@ addEventListener("keydown",e=>{if(e.target.closest("input,select,textarea"))retu
   return `<div>${m.map(n=>`<button class="${n.d.rc==="on"?"on":"off"}" data-i="${n.i}" title="${esc(n.d.t)}"><i></i><span>${esc(n.d.t)}</span></button>`).join("")}</div>`}).join("");
  box.addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(b)select(nodes[+b.dataset.i])})})();
 /* ---------- 원격 스위치: K-Brain 저장소(db)로 켜기/끄기 요청 → 그 PC 의 K-Brain 앱이 실행 ---------- */
+const RC_PS=["$env:Path=[Environment]::GetEnvironmentVariable('Path','Machine')+';'+[Environment]::GetEnvironmentVariable('Path','User')+';'+$env:USERPROFILE+'\\.local\\bin;'+$env:APPDATA+'\\npm'",
+ "$c=(Get-Command claude -ErrorAction SilentlyContinue | Select-Object -First 1).Source",
+ "if(-not $c){$c=Get-ChildItem -Path \"$env:APPDATA\\Claude\\claude-code\",\"$env:LOCALAPPDATA\\Claude\\claude-code\" -Recurse -Filter claude.exe -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1 -ExpandProperty FullName}",
+ "if(-not $c){Write-Host 'claude 없음'; exit 9}",
+ "Write-Host ('claude: '+$c)",
+ "& $c remote-control"].join("; ");
+const psEnc=t=>{let b="";for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);b+=String.fromCharCode(c&255,c>>8)}return btoa(b)};
 const RCZ=["home","office"];
 const RCS={db:null,want:{},st:{},ready:false,agent:null};
 function rcAgentApply(){try{RCS.agent?.apply()}catch{}}
@@ -455,7 +462,7 @@ async function desktopApp(){
  const state=(st,m)=>{if(!RCS.ready||!cfg.z)return;const z=cfg.z;wq=wq.then(()=>RCS.db.doc("rcs/"+z).set({state:st,at:new Date().toISOString(),host,msg:String(m||"").slice(-200)})).catch(()=>{})};
  const out=d=>{log=(log+d.replace(/\x1b\[[0-9;?]*[A-Za-z]/g,"")).slice(-3000);lg.hidden=false;lg.textContent=log;lg.scrollTop=1e9};
  const start=()=>{if(proc||!cfg.folder)return;lastStart=Date.now();
-  try{proc=WIN?dk.pty.spawn("powershell.exe",["-NoLogo","-NoProfile","-Command","claude remote-control"],{cwd:cfg.folder,cols:120,rows:30}):dk.pty.spawn("claude",["remote-control"],{cwd:cfg.folder,cols:120,rows:30})}
+  try{proc=WIN?dk.pty.spawn("powershell.exe",["-NoLogo","-NoProfile","-ExecutionPolicy","Bypass","-EncodedCommand",psEnc(RC_PS)],{cwd:cfg.folder,cols:120,rows:30}):dk.pty.spawn("claude",["remote-control"],{cwd:cfg.folder,cols:120,rows:30})}
   catch(e){am.textContent="실행 실패: "+e.message;state("error",e.message);return}
   const me=proc;me.onData(out);me.onError(e=>{am.textContent="실행 실패: "+e.message;if(proc===me)proc=null;state("error",e.message)});
   me.onExit(x=>{if(proc!==me)return;proc=null;out(`\n[종료 코드 ${x.exitCode}]\n`);
