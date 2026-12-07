@@ -130,7 +130,8 @@ html,body{height:100%;overflow:hidden}
 .loc button{display:flex;align-items:center;gap:7px;min-height:26px;padding:0 6px;border:0;border-radius:8px;background:none;color:var(--ink);font:12.5px "Noto Sans KR";text-align:left;cursor:pointer;min-width:0}
 .loc button:hover{background:#ffffff12}.loc button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .loc i{flex:none;width:8px;height:8px;border-radius:50%;background:#59607e}
-.loc .on i{background:#7dffb5;box-shadow:0 0 8px #7dffb5}.loc .off{color:var(--mut)}
+.loc .on i{background:#7dffb5;box-shadow:0 0 8px #7dffb5}
+.loc .live{font-weight:700;cursor:default;border-bottom:1px solid var(--rim);border-radius:8px 8px 0 0;margin-bottom:2px}.loc .live.on i{animation:rcGlow 2s ease-in-out infinite}@keyframes rcGlow{50%{box-shadow:0 0 14px #7dffb5}}.loc .off{color:var(--mut)}
 .head.min .loc{display:none}
 .rcSw button{flex:1;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px;padding:0 8px 0 14px;border-radius:20px;border:1px solid var(--rim);background:#ffffff08;color:var(--ink);font:600 13px "Noto Sans KR";cursor:pointer;transition:background .25s,border-color .25s}
 .rcSw button i{width:38px;height:22px;border-radius:11px;background:#ffffff1a;position:relative;flex:none;transition:background .25s}
@@ -392,7 +393,7 @@ addEventListener("keydown",e=>{if(e.target.closest("input,select,textarea"))retu
 /* ---------- 로컬 세션 · RC 점 ---------- */
 (function(){const box=$("loc");if(!box)return;
  box.innerHTML=["home","office"].map(z=>{const m=S.filter(n=>n.z===z).sort((a,b)=>(b.d.rc==="on")-(a.d.rc==="on")||String(b.d.u).localeCompare(String(a.d.u)));
-  return `<div>${m.map(n=>`<button class="${n.d.rc==="on"?"on":"off"}" data-i="${n.i}" title="${esc(n.d.t)}"><i></i><span>${esc(n.d.t)}</span></button>`).join("")}</div>`}).join("");
+  return `<div><button class="live off" data-live="${z}" tabindex="-1"><i></i><span>Remote Control</span></button>${m.map(n=>`<button class="${n.d.rc==="on"?"on":"off"}" data-i="${n.i}" title="${esc(n.d.t)}"><i></i><span>${esc(n.d.t)}</span></button>`).join("")}</div>`}).join("");
  box.addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(b)select(nodes[+b.dataset.i])})})();
 /* ---------- 원격 스위치: K-Brain 저장소(db)로 켜기/끄기 요청 → 그 PC 의 K-Brain 앱이 실행 ---------- */
 const RC_PS=["$env:Path=[Environment]::GetEnvironmentVariable('Path','Machine')+';'+[Environment]::GetEnvironmentVariable('Path','User')+';'+$env:USERPROFILE+'\\.local\\bin;'+$env:APPDATA+'\\npm'",
@@ -410,7 +411,8 @@ const rcAgo=t=>{if(!t)return"";const m=Math.round((Date.now()-Date.parse(t))/600
 async function rcStart(){try{RCS.db=await window.claude?.use?.("db")}catch{}if(!RCS.db)return;RCS.ready=true;rcPaint();
  RCZ.forEach(z=>{try{RCS.db.doc("rc/"+z).onSnapshot(sn=>{RCS.want[z]=sn.exists?sn.data():null;rcPaint();rcAgentApply()},()=>{});RCS.db.doc("rcs/"+z).onSnapshot(sn=>{RCS.st[z]=sn.exists?sn.data():null;rcPaint()},()=>{})}catch{}})}
 let rcBusy=false;
-function rcPaint(){document.querySelectorAll("#rcSw button").forEach(b=>{const z=b.dataset.z,w=RCS.want[z],st=RCS.st[z],on=rcOn(z);
+function rcPaint(){document.querySelectorAll("#loc .live").forEach(b=>{const st=RCS.st[b.dataset.live],on=st?.state==="running";b.className="live "+(on?"on":"off");const f=on&&st.msg?String(st.msg).split(/[\\/]/).filter(Boolean).pop():"";b.querySelector("span").textContent=f?"Remote Control · "+f:"Remote Control";b.title=on?String(st.msg||""):""});
+ document.querySelectorAll("#rcSw button").forEach(b=>{const z=b.dataset.z,w=RCS.want[z],st=RCS.st[z],on=rcOn(z);
  b.setAttribute("aria-checked",on);b.disabled=!RCS.ready;b.classList.toggle("wait",!!(w&&(!st||Date.parse(w.at)>Date.parse(st.at||0))));b.classList.toggle("err",st?.state==="error")})}
 async function rcSend(z,want){if(!RCS.ready||rcBusy)return;rcBusy=true;
  try{await RCS.db.doc("rc/"+z).set({want,at:new Date().toISOString(),from:RCS.agent?.z||"K-Brain"})}catch{}finally{rcBusy=false;rcPaint()}}
