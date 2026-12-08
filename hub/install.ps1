@@ -1,4 +1,4 @@
-# 집 PC / 사무실 PC 에서 한 번 실행: 허브를 받고 스킬을 전역(~/.claude/skills)에 연결
+﻿# 집 PC / 사무실 PC 에서 한 번 실행: 허브를 받고 스킬을 전역(~/.claude/skills)에 연결
 # 사용: PowerShell 에서  powershell -ExecutionPolicy Bypass -File install.ps1
 $ErrorActionPreference = "Stop"
 $Hub = if ($env:CLAUDE_HUB) { $env:CLAUDE_HUB } else { Join-Path $env:USERPROFILE "claude-hub" }
@@ -19,4 +19,10 @@ Get-ChildItem (Join-Path $Hub ".claude\skills") -Directory | ForEach-Object {
   New-Item -ItemType Junction -Path $link -Target $_.FullName | Out-Null   # 관리자 권한 불필요
   Write-Host "연결: /$($_.Name)"
 }
-Write-Host "완료. 새 Claude Code 세션부터 /인계 /이어받기 를 쓸 수 있습니다. 스킬 갱신은 git -C `"$Hub`" pull 만 하면 됩니다."
+# 이름이 바뀌어 허브에서 사라진 스킬의 옛 연결(정션) 정리
+$HubSkills = (Resolve-Path (Join-Path $Hub ".claude\skills")).Path
+Get-ChildItem $Dst -Force | Where-Object { $_.LinkType -eq "Junction" } | ForEach-Object {
+  $t = @($_.Target)[0]
+  if ($t -and $t.StartsWith($HubSkills) -and -not (Test-Path $t)) { Remove-Item $_.FullName -Force; Write-Host "정리: /$($_.Name) (옛 이름)" }
+}
+Write-Host "완료. 새 Claude Code 세션부터 /handoff /takeover 를 쓸 수 있습니다. 스킬 갱신은 git -C `"$Hub`" pull 만 하면 됩니다."
