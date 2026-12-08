@@ -549,7 +549,11 @@ async function desktopApp(){
  let jT=0;
  const jlog=m=>{out("[창] "+m+"\n");let t=document.getElementById("jToast");if(!t){t=document.createElement("div");t.id="jToast";t.style.cssText="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99999;background:rgba(0,20,40,.85);color:#bfefff;border:1px solid rgba(0,200,255,.4);border-radius:8px;padding:6px 12px;font:12px/1.4 Consolas,monospace;pointer-events:none;max-width:80vw";document.body.appendChild(t)}t.textContent=m;t.hidden=false;clearTimeout(jT);jT=setTimeout(()=>{t.hidden=true},9000)};
  const em=e=>String(e&&e.message||e).slice(0,140);
- const getDs=async ask=>{try{if(!ask&&(await dk.permissions.state("overlay"))!=="granted")return null;const d=await dk.screen.getAllDisplays();d.sort((a,b)=>a.bounds.x-b.bounds.x);return d}catch(e){jlog("모니터 정보를 못 읽음(overlay 권한) "+em(e));return null}};
+ const cachedDs=()=>{try{return JSON.parse(localStorage.getItem("kbDs")||"null")}catch{return null}};
+ const getDs=async ask=>{
+  if(!ask){let st="";for(let i=0;i<8;i++){st=await dk.permissions.state("overlay").catch(()=>"");if(st==="granted"||st==="denied")break;await new Promise(r=>setTimeout(r,700))}
+   if(st!=="granted"){const c=cachedDs();if(c)jlog("권한 확인 전이라 저장된 모니터 배치("+c.length+"대) 사용");return c}}
+  try{const d=await dk.screen.getAllDisplays();d.sort((a,b)=>a.bounds.x-b.bounds.x);try{localStorage.setItem("kbDs",JSON.stringify(d.map(x=>({bounds:x.bounds}))))}catch{}return d}catch(e){jlog("모니터 정보를 못 읽음(overlay 권한) "+em(e));return cachedDs()}};
  const syncW=async ask=>{const zenOn=document.body.classList.contains("zen"),lk=locked;
   const ds=(zenOn||lk)?await getDs(ask):null,span=!!(ds&&ds.length>=2);
   const want=lk?LOCKO:(zenOn&&ds)?SPANO:BASEO;
@@ -562,6 +566,7 @@ async function desktopApp(){
   else if(ds){let b=null;try{b=await dk.window.getBounds()}catch{}const cx=b?b.x+b.width/2:0,cy=b?b.y+b.height/2:0;U=(ds.find(d=>cx>=d.bounds.x&&cx<d.bounds.x+d.bounds.width&&cy>=d.bounds.y&&cy<d.bounds.y+d.bounds.height)||ds[0]).bounds}
   if(U){try{await dk.window.setBounds(U);const g=await dk.window.getBounds();if(span&&g.width<U.width-20)jlog("창이 두 모니터를 다 덮지 못했습니다 ("+g.width+"/"+U.width+")")}catch(e){jlog("창 배치 실패 "+em(e))}}
   else if(lk)jlog("모니터 정보가 없어 현재 창 크기로 잠금");
+  jlog(lk?(span?"잠금: 왼쪽 K-Brain · 오른쪽 자비스":"잠금: 자비스 전체"):(span?"전체화면: 왼쪽 K-Brain · 오른쪽 자비스":"전체화면: 모니터 1대 → K-Brain만"));
   if(span){const L=ds[0].bounds,R=ds[ds.length-1].bounds;window.__kbSpan({x:R.x-U.x,y:R.y-U.y,w:R.width,h:R.height,k:{x:L.x-U.x,y:L.y-U.y,w:L.width,h:L.height}})}else window.__kbSpan(null);
   return !!U};
  window.__kbWin={sync:syncW};
