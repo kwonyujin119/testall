@@ -61,7 +61,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--home);outline-o
 .ic{width:44px;padding:0;display:grid;place-items:center}
 .unzen{position:absolute;right:clamp(14px,3vw,28px);bottom:clamp(14px,3vw,28px);font:600 13px "Noto Sans KR";min-height:40px;padding:0 16px;color:var(--ink);cursor:pointer;display:none;z-index:4}
 body.zen .head,body.zen .panel,body.zen .bar,body.zen .hint{opacity:0;pointer-events:none;transform:translateY(-8px) scale(.98)}
-body.zen .unzen{display:block}
+body.zen .unzen{display:block}body.zen .unzen.glass{background:none;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;opacity:.4;transition:opacity .2s}body.zen .unzen.glass:hover,body.zen .unzen.glass:focus-visible{opacity:1}body.zen{cursor:default}body.zen ::-webkit-scrollbar{display:none}
 .head,.panel,.bar,.hint{transition:opacity .35s,transform .35s}
 @media(max-width:860px){body.zen .panel{display:none}}
 /* 3D 글자 */
@@ -384,10 +384,12 @@ document.addEventListener("click",e=>{const x=e.target.closest("[data-close]");i
 $("foldPanel").onclick=()=>view("overview",false);
 function setFilter(f){filter=f;document.querySelectorAll(".chip[data-f]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f===f));list()}
 $("kpis").addEventListener("click",e=>{const b=e.target.closest("button.k");if(!b)return;setFilter(b.dataset.go);Object.keys(ZN).forEach(z=>colFold[z]=false);saveFold();list();view("list",true)});
-const zen=m=>{document.body.classList.toggle("zen",m);$("zen").setAttribute("aria-pressed",m);store("hubZen",m?"1":"0")};
-$("zen").onclick=()=>zen(true);$("unzen").onclick=()=>zen(false);
+const fsOn=m=>{try{const d=document;if(m){if(!d.fullscreenElement)d.documentElement.requestFullscreen?.({navigationUI:"hide"})?.catch(()=>{})}else if(d.fullscreenElement)d.exitFullscreen?.()?.catch(()=>{})}catch{}};
+const zen=(m,user)=>{document.body.classList.toggle("zen",m);$("zen").setAttribute("aria-pressed",m);store("hubZen",m?"1":"0");if(user)fsOn(m)};
+document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&&document.body.classList.contains("zen"))zen(false)});
+$("zen").onclick=()=>zen(true,true);$("unzen").onclick=()=>zen(false,true);
 if(store("hubZen")==="1")zen(true);
-addEventListener("keydown",e=>{if(e.target.closest("input,select,textarea"))return;if(e.key==="h"||e.key==="H"||e.key==="ㅗ"){zen(!document.body.classList.contains("zen"))}else if(e.key==="Escape"){const open=["sheetList","sheetHelp","bar"].find(id=>!$(id).hidden);if(open)view(Object.keys(VIEWS).find(k=>VIEWS[k]===open),false);else if(sel)select(null);else view("overview",false)}});
+addEventListener("keydown",e=>{if(e.target.closest("input,select,textarea"))return;if(e.key==="h"||e.key==="H"||e.key==="ㅗ"){zen(!document.body.classList.contains("zen"),true)}else if(e.key==="Escape"){const open=["sheetList","sheetHelp","bar"].find(id=>!$(id).hidden);if(open)view(Object.keys(VIEWS).find(k=>VIEWS[k]===open),false);else if(sel)select(null);else view("overview",false)}});
 
 /* ---------- 데스크톱 앱: 설치 버튼 · 전역 단축키 · 트레이 ---------- */
 /* ---------- 로컬 세션 · RC 점 ---------- */
