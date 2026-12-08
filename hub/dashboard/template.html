@@ -59,7 +59,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--home);outline-o
 .panel.min{width:auto;max-height:none;padding:10px 54px 10px 18px;overflow:hidden}.panel.min #panel{display:none}.panel.min::before{content:"상세";font:600 14px "Noto Sans KR";color:var(--mut)}
 #panel{padding-right:30px}
 .ic{width:44px;padding:0;display:grid;place-items:center}
-.unzen{position:absolute;right:clamp(14px,3vw,28px);bottom:clamp(14px,3vw,28px);font:600 13px "Noto Sans KR";min-height:40px;padding:0 16px;color:var(--ink);cursor:pointer;display:none;z-index:4}
+.zlock{right:calc(clamp(14px,3vw,28px) + 118px)!important}body.saver .unzen{display:none!important}.unzen{position:absolute;right:clamp(14px,3vw,28px);bottom:clamp(14px,3vw,28px);font:600 13px "Noto Sans KR";min-height:40px;padding:0 16px;color:var(--ink);cursor:pointer;display:none;z-index:4}
 body.zen .head,body.zen .panel,body.zen .bar,body.zen .hint{opacity:0;pointer-events:none;transform:translateY(-8px) scale(.98)}
 body.zen .unzen{display:block}body.zen .unzen.glass{background:none;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;opacity:.4;transition:opacity .2s}body.zen .unzen.glass:hover,body.zen .unzen.glass:focus-visible{opacity:1}body.zen{cursor:default}body.zen ::-webkit-scrollbar{display:none}
 .head,.panel,.bar,.hint{transition:opacity .35s,transform .35s}
@@ -193,7 +193,7 @@ h2.sec{font:300 26px/1.1 Sora,"Noto Sans KR";margin:0 0 16px}
     <button class="chip ic" id="zen" aria-pressed="false" aria-label="화면 요소 모두 접기 (H)" title="모두 접기 (H)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   </div>
   
-  <button class="unzen glass" id="unzen">펼치기 · H</button>
+  <button class="unzen glass" id="unzen">펼치기 · H</button><button class="unzen glass zlock" id="zlock" aria-label="잠금 화면보호기 (L)">잠금 · L</button>
   <div class="tip glass" id="tip"></div>
 <aside class="panel glass" id="panelBox" hidden><button class="fold" id="foldPanel" aria-expanded="true" aria-label="관측 개요 닫기"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><div id="panel" aria-live="polite"></div></aside>
   <section class="sheet glass" id="sheetList" hidden aria-label="성단별 세션">
@@ -373,12 +373,12 @@ function lockDots(){const n=$("lpIn").value.length;document.querySelectorAll("#l
 function lockShow(){const pd=$("lockPad");if(pd.hidden){pd.hidden=false;$("lpIn").value="";lockDots()}$("lpIn").focus({preventScroll:true});clearTimeout(lockHideT);lockHideT=setTimeout(()=>{pd.hidden=true},15000)}
 async function lock(on,user){
  if(on){if(locked)return;locked=true;store("kbLock","1");document.body.classList.add("locked");
-  try{if(user&&window.__kbDual)await window.__kbDual.go()}catch{}
-  saver(true,user)}
+  saver(true,user);
+  try{if(user&&window.__kbDual)await window.__kbDual.go()}catch{}}
  else{locked=false;store("kbLock","0");document.body.classList.remove("locked");$("lockPad").hidden=true;clearTimeout(lockHideT);
   if(!document.body.classList.contains("zen"))try{window.__kbDual?.stop()}catch{}
   saver(false)}}
-$("lockBtn").onclick=()=>lock(true,true);
+$("lockBtn").onclick=()=>lock(true,true);$("zlock").onclick=()=>lock(true,true);
 $("lpIn").addEventListener("input",async()=>{const el=$("lpIn");el.value=el.value.replace(/\D/g,"").slice(0,4);lockDots();lockShow();
  if(el.value.length===4){const ok=(await sha("kbrain-lock:"+el.value))===LOCK_H;if(ok)lock(false);else{const pd=$("lockPad");pd.classList.remove("bad");void pd.offsetWidth;pd.classList.add("bad");el.value="";lockDots()}}});
 $("lockPad").addEventListener("pointerdown",()=>$("lpIn").focus({preventScroll:true}));
@@ -418,7 +418,7 @@ const zen=(m,user)=>{document.body.classList.toggle("zen",m);$("zen").setAttribu
 document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&&document.body.classList.contains("zen"))zen(false)});
 $("zen").onclick=()=>zen(true,true);$("unzen").onclick=()=>zen(false,true);
 if(store("hubZen")==="1")zen(true);
-addEventListener("keydown",e=>{if(locked)return;if(e.target.closest("input,select,textarea"))return;if(e.key==="h"||e.key==="H"||e.key==="ㅗ"){zen(!document.body.classList.contains("zen"),true)}else if(e.key==="Escape"){const open=["sheetList","sheetHelp","bar"].find(id=>!$(id).hidden);if(open)view(Object.keys(VIEWS).find(k=>VIEWS[k]===open),false);else if(sel)select(null);else view("overview",false)}});
+addEventListener("keydown",e=>{if(locked)return;if(e.target.closest("input,select,textarea"))return;if(e.key==="h"||e.key==="H"||e.key==="ㅗ"){zen(!document.body.classList.contains("zen"),true)}else if(e.key==="l"||e.key==="L"||e.key==="ㅣ"){lock(true,true)}else if(e.key==="Escape"){const open=["sheetList","sheetHelp","bar"].find(id=>!$(id).hidden);if(open)view(Object.keys(VIEWS).find(k=>VIEWS[k]===open),false);else if(sel)select(null);else view("overview",false)}});
 
 /* ---------- 데스크톱 앱: 설치 버튼 · 전역 단축키 · 트레이 ---------- */
 /* ---------- 로컬 세션 · RC 점 ---------- */
@@ -530,10 +530,12 @@ async function desktopApp(){
  jI.onchange=()=>{try{localStorage.setItem("kbJarvis",jI.value.trim())}catch{}};
  let jProc=null,prevB=null,jT=0;
  const jlog=m=>{out("[자비스] "+m+"\n");let t=document.getElementById("jToast");if(!t){t=document.createElement("div");t.id="jToast";t.style.cssText="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99999;background:rgba(0,20,40,.85);color:#bfefff;border:1px solid rgba(0,200,255,.4);border-radius:8px;padding:6px 12px;font:12px/1.4 Consolas,monospace;pointer-events:none;max-width:80vw";document.body.appendChild(t)}t.textContent="자비스: "+m;t.hidden=false;clearTimeout(jT);jT=setTimeout(()=>{t.hidden=true},9000)};
+ let jD="";const jDir=async()=>{if(jD)return jD;for(const d of ["C:\\Users\\Public\\kbrain",(await dk.os.tmpdir().catch(()=>"")).replace(/[\\/]$/,"")+"\\kbrain"]){if(!d||d==="\\kbrain")continue;try{await dk.fs.mkdir(d,{recursive:true});return jD=d}catch{}}throw new Error("폴더 생성 실패")};
+ const fUrl=f=>"file:///"+f.replace(/\\/g,"/").split("/").map((x,i)=>i===0?x:encodeURIComponent(x)).join("/");
  const em=e=>String(e&&e.message||e).slice(0,140);
  const findJarvis=async()=>{const v=jI.value.trim().replace(/^"|"$/g,"");if(v){try{if(await dk.fs.exists(v))return v;jlog("지정 경로 없음: "+v)}catch(e){jlog("경로 확인 실패 "+em(e))}}
   try{const r=await fetch("jarvis.html",{cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);const tx=await r.text();if(tx.length<1000)throw new Error("내용 짧음 "+tx.length);
-   const tmp=await dk.os.tmpdir();const f=tmp.replace(/[\\/]$/,"")+"\\kbrain-jarvis.html";await dk.fs.writeFile(f,tx,"utf8");return f}catch(e){jlog("내장본 실패 "+em(e))}
+   const d=await jDir();const f=d+"\\jarvis.html";await dk.fs.writeFile(f,tx,"utf8");return f}catch(e){jlog("내장본 실패 "+em(e))}
   const roots=[cfg.folder,"~/Desktop","~/Documents","~/Downloads"].filter(Boolean).map(r=>r.replace(/^~/,"$env:USERPROFILE"));
   const ps="$r=@("+roots.map(r=>'"'+r.replace(/"/g,"")+'"').join(",")+"); foreach($d in $r){$f=Get-ChildItem -Path $d -Recurse -Filter jarvis.html -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName; if($f){$f; break}}";
   try{const r=await dk.childProcess.exec("powershell -NoProfile -ExecutionPolicy Bypass -EncodedCommand "+psEnc(ps),{timeout:20000});const f=(r.stdout||"").trim().split(/\r?\n/)[0];if(f){jI.value=f;try{localStorage.setItem("kbJarvis",f)}catch{}return f}}catch(e){jlog("검색 실패 "+em(e))}
@@ -546,8 +548,8 @@ async function desktopApp(){
    try{prevB=await dk.window.getBounds();await dk.window.setBounds({x:L.x,y:L.y,width:L.width,height:L.height})}catch(e){jlog("K-Brain 이동 실패 "+em(e))}
    if(jProc){jlog("이미 실행 중");return}
    const [f,b]=await Promise.all([findJarvis(),browser()]);if(!f){jlog("jarvis.html을 못 찾음");return}if(!b){jlog("Edge/Chrome을 못 찾음");return}
-   let tmp="";try{tmp=await dk.os.tmpdir()}catch{}
-   const args=["--app=file:///"+f.replace(/\\/g,"/").replace(/ /g,"%20"),"--new-window","--window-position="+R.x+","+R.y,"--window-size="+R.width+","+R.height,"--start-fullscreen",...(tmp?["--user-data-dir="+tmp+"\\kbrain-jarvis"]:[])];
+   let ud="";try{ud=(await jDir())+"\\edge"}catch{}
+   const args=["--app="+fUrl(f),"--new-window","--no-first-run","--window-position="+R.x+","+R.y,"--window-size="+R.width+","+R.height,"--start-fullscreen",...(ud?["--user-data-dir="+ud]:[])];
    try{jProc=dk.childProcess.spawn(b,args);const me=jProc;
     me.on("exit",c=>{if(jProc===me){jProc=null;jlog("브라우저 종료 (코드 "+c+")")}});me.on("error",e=>{if(jProc===me)jProc=null;jlog("실행 오류 "+em(e))});
     jlog("실행 → 오른쪽 모니터 ("+R.x+","+R.y+" "+R.width+"×"+R.height+")")}catch(e){jProc=null;jlog("실행 실패 "+em(e))}},
