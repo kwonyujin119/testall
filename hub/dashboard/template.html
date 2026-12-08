@@ -528,21 +528,29 @@ async function desktopApp(){
  /* 듀얼 모니터: 잠금 시 K-Brain → 왼쪽 모니터, 자비스(jarvis.html) → 오른쪽 모니터 전체화면 */
  const jI=ag.querySelector("#agJ");try{jI.value=localStorage.getItem("kbJarvis")||""}catch{}
  jI.onchange=()=>{try{localStorage.setItem("kbJarvis",jI.value.trim())}catch{}};
- let jProc=null,prevB=null;
- const findJarvis=async()=>{const v=jI.value.trim().replace(/^"|"$/g,"");if(v){try{if(await dk.fs.exists(v))return v}catch{}}
-  try{const tx=await (await fetch("jarvis.html",{cache:"no-store"})).text();const tmp=await dk.os.tmpdir();if(tx.length>1000&&tmp){const f=tmp.replace(/[\\/]$/,"")+"\\kbrain-jarvis.html";await dk.fs.writeFile(f,tx);return f}}catch{}
+ let jProc=null,prevB=null,jT=0;
+ const jlog=m=>{out("[자비스] "+m+"\n");let t=document.getElementById("jToast");if(!t){t=document.createElement("div");t.id="jToast";t.style.cssText="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99999;background:rgba(0,20,40,.85);color:#bfefff;border:1px solid rgba(0,200,255,.4);border-radius:8px;padding:6px 12px;font:12px/1.4 Consolas,monospace;pointer-events:none;max-width:80vw";document.body.appendChild(t)}t.textContent="자비스: "+m;t.hidden=false;clearTimeout(jT);jT=setTimeout(()=>{t.hidden=true},9000)};
+ const em=e=>String(e&&e.message||e).slice(0,140);
+ const findJarvis=async()=>{const v=jI.value.trim().replace(/^"|"$/g,"");if(v){try{if(await dk.fs.exists(v))return v;jlog("지정 경로 없음: "+v)}catch(e){jlog("경로 확인 실패 "+em(e))}}
+  try{const r=await fetch("jarvis.html",{cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);const tx=await r.text();if(tx.length<1000)throw new Error("내용 짧음 "+tx.length);
+   const tmp=await dk.os.tmpdir();const f=tmp.replace(/[\\/]$/,"")+"\\kbrain-jarvis.html";await dk.fs.writeFile(f,tx,"utf8");return f}catch(e){jlog("내장본 실패 "+em(e))}
   const roots=[cfg.folder,"~/Desktop","~/Documents","~/Downloads"].filter(Boolean).map(r=>r.replace(/^~/,"$env:USERPROFILE"));
   const ps="$r=@("+roots.map(r=>'"'+r.replace(/"/g,"")+'"').join(",")+"); foreach($d in $r){$f=Get-ChildItem -Path $d -Recurse -Filter jarvis.html -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName; if($f){$f; break}}";
-  try{const r=await dk.childProcess.exec("powershell -NoProfile -ExecutionPolicy Bypass -EncodedCommand "+psEnc(ps),{timeout:20000});const f=(r.stdout||"").trim().split(/\r?\n/)[0];if(f){jI.value=f;try{localStorage.setItem("kbJarvis",f)}catch{}return f}}catch{}
+  try{const r=await dk.childProcess.exec("powershell -NoProfile -ExecutionPolicy Bypass -EncodedCommand "+psEnc(ps),{timeout:20000});const f=(r.stdout||"").trim().split(/\r?\n/)[0];if(f){jI.value=f;try{localStorage.setItem("kbJarvis",f)}catch{}return f}}catch(e){jlog("검색 실패 "+em(e))}
   return""};
- const browser=async()=>{for(const b of ["C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe","C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe","C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"]){try{if(await dk.fs.exists(b))return b}catch{}}return""};
- window.__kbDual={go:async()=>{if(!WIN)return;let ds=[];try{ds=await dk.screen.getAllDisplays()}catch{return}
-   if(ds.length<2)return;ds.sort((a,b)=>a.bounds.x-b.bounds.x);const L=ds[0].bounds,R=ds[ds.length-1].bounds;
-   try{prevB=await dk.window.getBounds();await dk.window.setBounds({x:L.x,y:L.y,width:L.width,height:L.height})}catch{}
-   if(jProc)return;const [f,b]=await Promise.all([findJarvis(),browser()]);if(!f||!b)return;
+ const browser=async()=>{for(const b of ["C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe","C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe","C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"]){try{if(await dk.fs.exists(b))return b}catch(e){jlog("브라우저 확인 실패 "+em(e));return""}}return""};
+ window.__kbDual={go:async()=>{if(!WIN){jlog("Windows 앱에서만 동작");return}
+   let ds=[];try{ds=await dk.screen.getAllDisplays()}catch(e){jlog("모니터 정보 거부(overlay 권한) "+em(e));return}
+   if(ds.length<2){jlog("모니터 "+ds.length+"대 감지 → 듀얼 배치 생략");return}
+   ds.sort((a,b)=>a.bounds.x-b.bounds.x);const L=ds[0].bounds,R=ds[ds.length-1].bounds;
+   try{prevB=await dk.window.getBounds();await dk.window.setBounds({x:L.x,y:L.y,width:L.width,height:L.height})}catch(e){jlog("K-Brain 이동 실패 "+em(e))}
+   if(jProc){jlog("이미 실행 중");return}
+   const [f,b]=await Promise.all([findJarvis(),browser()]);if(!f){jlog("jarvis.html을 못 찾음");return}if(!b){jlog("Edge/Chrome을 못 찾음");return}
    let tmp="";try{tmp=await dk.os.tmpdir()}catch{}
-   try{jProc=dk.childProcess.spawn(b,["--app=file:///"+f.replace(/\\/g,"/").replace(/ /g,"%20"),"--new-window","--window-position="+R.x+","+R.y,"--window-size="+R.width+","+R.height,"--start-fullscreen",...(tmp?["--user-data-dir="+tmp+"\\kbrain-jarvis"]:[])]);
-    const me=jProc;me.on("exit",()=>{if(jProc===me)jProc=null});me.on("error",()=>{if(jProc===me)jProc=null})}catch{jProc=null}},
+   const args=["--app=file:///"+f.replace(/\\/g,"/").replace(/ /g,"%20"),"--new-window","--window-position="+R.x+","+R.y,"--window-size="+R.width+","+R.height,"--start-fullscreen",...(tmp?["--user-data-dir="+tmp+"\\kbrain-jarvis"]:[])];
+   try{jProc=dk.childProcess.spawn(b,args);const me=jProc;
+    me.on("exit",c=>{if(jProc===me){jProc=null;jlog("브라우저 종료 (코드 "+c+")")}});me.on("error",e=>{if(jProc===me)jProc=null;jlog("실행 오류 "+em(e))});
+    jlog("실행 → 오른쪽 모니터 ("+R.x+","+R.y+" "+R.width+"×"+R.height+")")}catch(e){jProc=null;jlog("실행 실패 "+em(e))}},
   stop:()=>{const p=jProc;jProc=null;if(p)p.kill().catch(()=>{});if(prevB){dk.window.setBounds(prevB).catch(()=>{});prevB=null}}};
  go.onclick=()=>activate(true);zS.onchange=()=>{if(!zS.value&&proc)stop();activate(false)};fI.onchange=save;
  setTimeout(()=>activate(false),1500);
