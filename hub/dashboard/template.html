@@ -375,7 +375,7 @@ const jvSrc=()=>{let t=JARVIS_SRC;const a="const c = proj(...torsoW([0, 0.6, 0.2
  t=t.replace("if (n - lastTap < 320) scatter();","if (n - lastTap < 320) { const p = e.changedTouches[0]; if (p && onHeart(p.clientX, p.clientY)) parent.postMessage({ kb: 'heart' }, '*'); else scatter(); }");
  t=t.replace("requestAnimationFrame(frame);\n})();","requestAnimationFrame(frame);\n  parent.postMessage({ kb: 'ready' }, '*');\n  addEventListener('keydown', e => parent.postMessage({ kb: 'key', k: e.key }, '*'));\n})();");
  return t};
-function jvUpdate(){const show=locked||!!SPANG;
+function jvUpdate(){const show=locked||!!SPANG;window.__kbD?.("jv show="+show+" span="+JSON.stringify(SPANG));
  if(show&&!jv){jv=document.createElement("iframe");jv.id="jv";jv.title="자비스";jv.setAttribute("allow","");jv.srcdoc=jvSrc();document.body.appendChild(jv);
   clearTimeout(jvReadyT);jvReadyT=setTimeout(()=>{if(!jvReady&&locked)lockShow()},6000)}
  if(!show&&jv){jv.remove();jv=null;jvReady=false}
@@ -384,7 +384,7 @@ function jvUpdate(){const show=locked||!!SPANG;
  if(k){const b=document.body.style;b.setProperty("--kx",k.x+"px");b.setProperty("--ky",k.y+"px");b.setProperty("--kw",k.w+"px");b.setProperty("--kh",k.h+"px")}
  dispatchEvent(new Event("resize"))}
 window.__kbSpan=g=>{SPANG=g;jvUpdate()};
-addEventListener("message",e=>{if(!jv||e.source!==jv.contentWindow)return;const d=e.data||{};if(d.kb==="ready"){jvReady=true;clearTimeout(jvReadyT)}else if(d.kb==="heart"&&locked){try{jv.blur();window.focus()}catch{}lockShow()}
+addEventListener("message",e=>{if(!jv||e.source!==jv.contentWindow)return;const d=e.data||{};if(d.kb==="ready"){window.__kbD?.("jarvis ready");jvReady=true;clearTimeout(jvReadyT)}else if(d.kb==="heart"&&locked){try{jv.blur();window.focus()}catch{}lockShow()}
  else if(d.kb==="key"&&locked&&!$("lockPad").hidden){const el=$("lpIn");if(/^\d$/.test(d.k)){el.value+=d.k;el.dispatchEvent(new Event("input"))}else if(d.k==="Backspace"){el.value=el.value.slice(0,-1);lockDots()}}});
 const LOCK_H="4400f6ef627413ffc69a49784f12d104e35af7281a79f99d662bc1f191828e62";
 let lockHideT=0;
@@ -432,7 +432,7 @@ $("foldPanel").onclick=()=>view("overview",false);
 function setFilter(f){filter=f;document.querySelectorAll(".chip[data-f]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f===f));list()}
 $("kpis").addEventListener("click",e=>{const b=e.target.closest("button.k");if(!b)return;setFilter(b.dataset.go);Object.keys(ZN).forEach(z=>colFold[z]=false);saveFold();list();view("list",true)});
 const fsOn=m=>{try{const d=document;if(m){if(!d.fullscreenElement)d.documentElement.requestFullscreen?.({navigationUI:"hide"})?.catch(()=>{})}else if(d.fullscreenElement)d.exitFullscreen?.()?.catch(()=>{})}catch{}};
-const zen=(m,user)=>{document.body.classList.toggle("zen",m);$("zen").setAttribute("aria-pressed",m);store("hubZen",m?"1":"0");
+const zen=(m,user)=>{window.__kbD?.("zen "+m+" user="+!!user+" win="+!!window.__kbWin);document.body.classList.toggle("zen",m);$("zen").setAttribute("aria-pressed",m);store("hubZen",m?"1":"0");
  const W=window.__kbWin;
  if(W)W.sync(!!user).then(span=>{if(user&&!span)fsOn(m)}).catch(()=>{if(user)fsOn(m)});else if(user)fsOn(m)};
 document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&&document.body.classList.contains("zen"))zen(false)});
@@ -547,7 +547,9 @@ async function desktopApp(){
   am.textContent="대기";tray();RCS.agent.apply()};
  /* 잠금·듀얼 창 모드: 잠금이면 테두리 없음+항상 위+최소화 불가, 모니터 2대면 창 하나로 두 모니터를 덮음 (왼쪽 K-Brain, 오른쪽 자비스) */
  let jT=0;
- const jlog=m=>{out("[창] "+m+"\n");let t=document.getElementById("jToast");if(!t){t=document.createElement("div");t.id="jToast";t.style.cssText="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99999;background:rgba(0,20,40,.85);color:#bfefff;border:1px solid rgba(0,200,255,.4);border-radius:8px;padding:6px 12px;font:12px/1.4 Consolas,monospace;pointer-events:none;max-width:80vw";document.body.appendChild(t)}t.textContent=m;t.hidden=false;clearTimeout(jT);jT=setTimeout(()=>{t.hidden=true},9000)};
+ let dBuf=[],dT=0;const dsave=m=>{dBuf.push(new Date().toISOString().slice(11,19)+" "+m);dBuf=dBuf.slice(-40);clearTimeout(dT);dT=setTimeout(()=>{try{RCS.db&&RCS.db.doc("diag/app").set({at:new Date().toISOString(),z:cfg.z||"",lines:dBuf})}catch{}},800)};
+ window.__kbD=dsave;
+ const jlog=m=>{dsave(m);out("[창] "+m+"\n");let t=document.getElementById("jToast");if(!t){t=document.createElement("div");t.id="jToast";t.style.cssText="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99999;background:rgba(0,20,40,.85);color:#bfefff;border:1px solid rgba(0,200,255,.4);border-radius:8px;padding:6px 12px;font:12px/1.4 Consolas,monospace;pointer-events:none;max-width:80vw";document.body.appendChild(t)}t.textContent=m;t.hidden=false;clearTimeout(jT);jT=setTimeout(()=>{t.hidden=true},9000)};
  const em=e=>String(e&&e.message||e).slice(0,140);
  const cachedDs=()=>{try{return JSON.parse(localStorage.getItem("kbDs")||"null")}catch{return null}};
  const getDs=async ask=>{
@@ -555,16 +557,18 @@ async function desktopApp(){
    if(st!=="granted"){const c=cachedDs();if(c)jlog("권한 확인 전이라 저장된 모니터 배치("+c.length+"대) 사용");return c}}
   try{const d=await dk.screen.getAllDisplays();d.sort((a,b)=>a.bounds.x-b.bounds.x);try{localStorage.setItem("kbDs",JSON.stringify(d.map(x=>({bounds:x.bounds}))))}catch{}return d}catch(e){jlog("모니터 정보를 못 읽음(overlay 권한) "+em(e));return cachedDs()}};
  const syncW=async ask=>{const zenOn=document.body.classList.contains("zen"),lk=locked;
+  try{dsave("sync ask="+ask+" zen="+zenOn+" lock="+lk+" perms="+JSON.stringify(await dk.permissions.state()))}catch(e){dsave("perms err "+em(e))}
   const ds=(zenOn||lk)?await getDs(ask):null,span=!!(ds&&ds.length>=2);
   const want=lk?LOCKO:(zenOn&&ds)?SPANO:BASEO;
   if(want!==BASEO&&!localStorage.getItem("kbPrevB")){try{localStorage.setItem("kbPrevB",JSON.stringify(await dk.window.getBounds()))}catch{}}
-  let r=null;try{r=await dk.window.setOptions(want)}catch(e){jlog("창 설정 실패 "+em(e))}
+  dsave("ds="+(ds?ds.map(d=>JSON.stringify(d.bounds)).join(";"):"null")+" want="+(want===LOCKO?"LOCK":want===SPANO?"SPAN":"BASE"));
+  let r=null;try{r=await dk.window.setOptions(want);dsave("setOptions "+JSON.stringify({applied:r&&r.applied,reloading:r&&r.reloading}))}catch(e){jlog("창 설정 실패 "+em(e))}
   if(r&&r.reloading)return true;
   if(want===BASEO){window.__kbSpan(null);const p=localStorage.getItem("kbPrevB");if(p){localStorage.removeItem("kbPrevB");dk.window.setBounds(JSON.parse(p)).catch(()=>{})}return false}
   let U=null;
   if(span){const x0=Math.min(...ds.map(d=>d.bounds.x)),y0=Math.min(...ds.map(d=>d.bounds.y)),x1=Math.max(...ds.map(d=>d.bounds.x+d.bounds.width)),y1=Math.max(...ds.map(d=>d.bounds.y+d.bounds.height));U={x:x0,y:y0,width:x1-x0,height:y1-y0}}
   else if(ds){let b=null;try{b=await dk.window.getBounds()}catch{}const cx=b?b.x+b.width/2:0,cy=b?b.y+b.height/2:0;U=(ds.find(d=>cx>=d.bounds.x&&cx<d.bounds.x+d.bounds.width&&cy>=d.bounds.y&&cy<d.bounds.y+d.bounds.height)||ds[0]).bounds}
-  if(U){try{await dk.window.setBounds(U);const g=await dk.window.getBounds();if(span&&g.width<U.width-20)jlog("창이 두 모니터를 다 덮지 못했습니다 ("+g.width+"/"+U.width+")")}catch(e){jlog("창 배치 실패 "+em(e))}}
+  if(U){try{await dk.window.setBounds(U);const g=await dk.window.getBounds();dsave("bounds want="+JSON.stringify(U)+" got="+JSON.stringify(g));if(span&&g.width<U.width-20)jlog("창이 두 모니터를 다 덮지 못했습니다 ("+g.width+"/"+U.width+")")}catch(e){jlog("창 배치 실패 "+em(e))}}
   else if(lk)jlog("모니터 정보가 없어 현재 창 크기로 잠금");
   jlog(lk?(span?"잠금: 왼쪽 K-Brain · 오른쪽 자비스":"잠금: 자비스 전체"):(span?"전체화면: 왼쪽 K-Brain · 오른쪽 자비스":"전체화면: 모니터 1대 → K-Brain만"));
   if(span){const L=ds[0].bounds,R=ds[ds.length-1].bounds;window.__kbSpan({x:R.x-U.x,y:R.y-U.y,w:R.width,h:R.height,k:{x:L.x-U.x,y:L.y-U.y,w:L.width,h:L.height}})}else window.__kbSpan(null);
