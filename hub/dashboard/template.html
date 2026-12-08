@@ -59,7 +59,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--home);outline-o
 .panel.min{width:auto;max-height:none;padding:10px 54px 10px 18px;overflow:hidden}.panel.min #panel{display:none}.panel.min::before{content:"상세";font:600 14px "Noto Sans KR";color:var(--mut)}
 #panel{padding-right:30px}
 .ic{width:44px;padding:0;display:grid;place-items:center}
-#jv{position:fixed;border:0;z-index:9000;background:#000;display:block}body.span .stage{position:fixed!important;left:var(--kx)!important;top:var(--ky)!important;width:var(--kw)!important;height:var(--kh)!important;min-height:0!important}body.span{background:#000}.lockPad{z-index:9500!important}.zlock{right:calc(clamp(14px,3vw,28px) + 118px)!important}body.saver .unzen{display:none!important}.unzen{position:absolute;right:clamp(14px,3vw,28px);bottom:clamp(14px,3vw,28px);font:600 13px "Noto Sans KR";min-height:40px;padding:0 16px;color:var(--ink);cursor:pointer;display:none;z-index:4}
+#jv{position:fixed;border:0;z-index:9000;background:#000;display:block}body.span .stage{position:fixed!important;left:var(--kx)!important;top:var(--ky)!important;width:var(--kw)!important;height:var(--kh)!important;min-height:0!important}body.span{background:#000}.lockPad{z-index:9500!important}#kbBack{position:fixed;left:clamp(14px,3vw,28px);bottom:clamp(14px,3vw,28px);z-index:9600;min-height:40px;padding:0 16px;font:600 13px "Noto Sans KR";color:var(--ink);cursor:pointer;opacity:.45;transition:opacity .2s}#kbBack:hover,#kbBack:focus-visible{opacity:1}#kbBack[hidden]{display:none}.zjv{right:calc(clamp(14px,3vw,28px) + 210px)!important}.zlock{right:calc(clamp(14px,3vw,28px) + 118px)!important}body.saver .unzen{display:none!important}.unzen{position:absolute;right:clamp(14px,3vw,28px);bottom:clamp(14px,3vw,28px);font:600 13px "Noto Sans KR";min-height:40px;padding:0 16px;color:var(--ink);cursor:pointer;display:none;z-index:4}
 body.zen .head,body.zen .panel,body.zen .bar,body.zen .hint{opacity:0;pointer-events:none;transform:translateY(-8px) scale(.98)}
 body.zen .unzen{display:block}body.zen .unzen.glass{background:none;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;opacity:.4;transition:opacity .2s}body.zen .unzen.glass:hover,body.zen .unzen.glass:focus-visible{opacity:1}body.zen{cursor:default}body.zen ::-webkit-scrollbar{display:none}
 .head,.panel,.bar,.hint{transition:opacity .35s,transform .35s}
@@ -81,7 +81,7 @@ h1.t3d{transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.7,.
  @keyframes rise{from{opacity:0;transform:translate3d(0,18px,-160px) rotateX(75deg);filter:blur(6px)}to{opacity:1}}
  @keyframes sheen{from{background-position:100% 0}to{background-position:0 0}}
 }
-.lockB{right:54px}.head.min .lockB{right:54px}.lockPad{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:50;padding:26px 30px;display:flex;flex-direction:column;align-items:center;gap:14px}.lockPad[hidden]{display:none}.lpDots{display:flex;gap:14px}.lpDots i{width:14px;height:14px;border-radius:50%;border:2px solid #c9cee8;transition:background .15s}.lpDots i.on{background:#fff;border-color:#fff}.lockPad.bad{animation:lpShake .35s}@keyframes lpShake{25%{transform:translate(calc(-50% - 10px),-50%)}75%{transform:translate(calc(-50% + 10px),-50%)}}#lpIn{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}body.locked{cursor:none}body.locked .lockPad:not([hidden]){cursor:default}
+.lockB{right:54px}.head .ttl{padding-right:118px}.jvB{right:94px}.head.min .jvB{right:94px}.jvB[aria-pressed="true"]{color:#7fe3ff}.head.min .lockB{right:54px}.lockPad{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:50;padding:26px 30px;display:flex;flex-direction:column;align-items:center;gap:14px}.lockPad[hidden]{display:none}.lpDots{display:flex;gap:14px}.lpDots i{width:14px;height:14px;border-radius:50%;border:2px solid #c9cee8;transition:background .15s}.lpDots i.on{background:#fff;border-color:#fff}.lockPad.bad{animation:lpShake .35s}@keyframes lpShake{25%{transform:translate(calc(-50% - 10px),-50%)}75%{transform:translate(calc(-50% + 10px),-50%)}}#lpIn{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}body.locked{cursor:none}body.locked .lockPad:not([hidden]){cursor:default}
 .saverClock{position:absolute;left:clamp(20px,5vw,72px);bottom:clamp(24px,7vh,80px);display:none;pointer-events:none;z-index:3}
 .saverClock::before{content:"";position:absolute;inset:-60px -120px -60px -80px;background:radial-gradient(closest-side,#04050dcc,transparent);z-index:-1}
 .saverClock .tm{font:300 clamp(56px,9vw,120px)/1 Sora,sans-serif;letter-spacing:-.02em;background:linear-gradient(180deg,#fff 0%,#dfe6ff 50%,#8e9ae0 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #5d66aa) drop-shadow(0 2px 0 #333a73) drop-shadow(0 16px 24px #000)}
@@ -175,7 +175,7 @@ h2.sec{font:300 26px/1.1 Sora,"Noto Sans KR";margin:0 0 16px}
   <div class="fallback" id="fb">3D를 표시할 수 없는 환경입니다. 아래 목록에서 세션을 볼 수 있습니다.</div>
   <header class="head glass t3d" id="head">
     <button class="fold" id="foldHead" aria-expanded="true" aria-label="요약 접기"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <button class="fold lockB" id="lockBtn" aria-label="잠금 화면보호기" title="잠금 화면보호기"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <button class="fold jvB" id="jvBtn" aria-pressed="false" aria-label="자비스 화면으로 전환 (J)" title="자비스 화면 (J)"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="7" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 21c0-4 3-7 7-7s7 3 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 15.5l1.6 1-.6 1.9h-2l-.6-1.9z" fill="currentColor"/></svg></button><button class="fold lockB" id="lockBtn" aria-label="잠금 화면보호기" title="잠금 화면보호기"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     <div class="ttl"><img id="sym" alt="" width="46" height="46"><h1 class="t3d" id="title">K-Brain</h1></div>
     <p class="snap"><span id="snap"></span><button class="ref" id="kbRef" aria-label="새로고침" title="새로고침" hidden><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></p>
     <div class="kpis" id="kpis"></div>
@@ -193,7 +193,7 @@ h2.sec{font:300 26px/1.1 Sora,"Noto Sans KR";margin:0 0 16px}
     <button class="chip ic" id="zen" aria-pressed="false" aria-label="화면 요소 모두 접기 (H)" title="모두 접기 (H)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   </div>
   
-  <button class="unzen glass" id="unzen">펼치기 · H</button><button class="unzen glass zlock" id="zlock" aria-label="잠금 화면보호기 (L)">잠금 · L</button>
+  <button class="unzen glass" id="unzen">펼치기 · H</button><button class="unzen glass zjv" id="zjv" aria-label="자비스 화면으로 전환 (J)">자비스 · J</button><button class="unzen glass zlock" id="zlock" aria-label="잠금 화면보호기 (L)">잠금 · L</button>
   <div class="tip glass" id="tip"></div>
 <aside class="panel glass" id="panelBox" hidden><button class="fold" id="foldPanel" aria-expanded="true" aria-label="관측 개요 닫기"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><div id="panel" aria-live="polite"></div></aside>
   <section class="sheet glass" id="sheetList" hidden aria-label="성단별 세션">
@@ -221,7 +221,7 @@ h2.sec{font:300 26px/1.1 Sora,"Noto Sans KR";margin:0 0 16px}
     <button data-v="list" aria-pressed="false" aria-label="성단별 세션" data-tip="성단별 세션"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     <button data-v="help" aria-pressed="false" aria-label="설명서" data-tip="설명서"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5v.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.1" fill="currentColor"/></svg></button>
   </nav>
-  <div class="lockPad glass" id="lockPad" hidden><div class="lpDots" id="lpDots"><i></i><i></i><i></i><i></i></div><input id="lpIn" type="password" inputmode="numeric" autocomplete="off" maxlength="4" aria-label="잠금 해제 번호"></div>
+  <button class="glass" id="kbBack" hidden aria-label="K-Brain 화면으로 돌아가기 (J)">K-Brain · J</button><div class="lockPad glass" id="lockPad" hidden><div class="lpDots" id="lpDots"><i></i><i></i><i></i><i></i></div><input id="lpIn" type="password" inputmode="numeric" autocomplete="off" maxlength="4" aria-label="잠금 해제 번호"></div>
   <div class="saverClock"><div class="tm" id="tm"></div><div class="sub" id="tmsub"></div></div>
 </section>
 
@@ -368,14 +368,14 @@ $("saverBtn").onclick=()=>saver(true,true);
 /* ---------- 잠금 화면보호기: 번호를 넣어야만 풀림. 전체화면·잠금 시 설치된 앱+모니터 2대면 왼쪽 K-Brain, 오른쪽 자비스 ---------- */
 /* ---------- 자비스(내장): 잠금 중이거나 듀얼 전체화면일 때만 띄움. 심장 더블클릭 → 해제 번호창 ---------- */
 const JARVIS_SRC="/*JARVIS*/";
-let jv=null,jvReady=false,jvReadyT=0,SPANG=null;
+let jv=null,jvReady=false,jvReadyT=0,SPANG=null,jvView=false;
 const jvSrc=()=>{let t=JARVIS_SRC;const a="const c = proj(...torsoW([0, 0.6, 0.24 * breath]));";
  t=t.replace(a,a+" window.__heart = [c[0], c[1], sc * 0.045 * c[3]];");
  t=t.replace("cv.addEventListener('dblclick', scatter);","const onHeart = (x, y) => { const h = window.__heart; return h && Math.hypot(x - h[0], y - h[1]) < Math.max(34, h[2] * 2.6); };\n  cv.addEventListener('dblclick', e => { if (onHeart(e.clientX, e.clientY)) parent.postMessage({ kb: 'heart' }, '*'); else scatter(); });");
  t=t.replace("if (n - lastTap < 320) scatter();","if (n - lastTap < 320) { const p = e.changedTouches[0]; if (p && onHeart(p.clientX, p.clientY)) parent.postMessage({ kb: 'heart' }, '*'); else scatter(); }");
  t=t.replace("requestAnimationFrame(frame);\n})();","requestAnimationFrame(frame);\n  parent.postMessage({ kb: 'ready' }, '*');\n  addEventListener('keydown', e => parent.postMessage({ kb: 'key', k: e.key }, '*'));\n})();");
  return t};
-function jvUpdate(){const show=locked||!!SPANG;window.__kbD?.("jv show="+show+" span="+JSON.stringify(SPANG));
+function jvUpdate(){const show=locked||!!SPANG||jvView;const kb=$("kbBack");if(kb)kb.hidden=!(jvView&&!locked&&!SPANG);$("jvBtn")?.setAttribute("aria-pressed",jvView);window.__kbD?.("jv show="+show+" span="+JSON.stringify(SPANG));
  if(show&&!jv){jv=document.createElement("iframe");jv.id="jv";jv.title="자비스";jv.setAttribute("allow","");jv.srcdoc=jvSrc();document.body.appendChild(jv);
   clearTimeout(jvReadyT);jvReadyT=setTimeout(()=>{if(!jvReady&&locked)lockShow()},6000)}
  if(!show&&jv){jv.remove();jv=null;jvReady=false}
@@ -384,7 +384,10 @@ function jvUpdate(){const show=locked||!!SPANG;window.__kbD?.("jv show="+show+" 
  if(k){const b=document.body.style;b.setProperty("--kx",k.x+"px");b.setProperty("--ky",k.y+"px");b.setProperty("--kw",k.w+"px");b.setProperty("--kh",k.h+"px")}
  dispatchEvent(new Event("resize"))}
 window.__kbSpan=g=>{SPANG=g;jvUpdate()};
+const jvToggle=v=>{jvView=v===undefined?!jvView:v;jvUpdate()};
+$("jvBtn").onclick=()=>jvToggle(true);$("zjv").onclick=()=>jvToggle(true);$("kbBack").onclick=()=>jvToggle(false);
 addEventListener("message",e=>{if(!jv||e.source!==jv.contentWindow)return;const d=e.data||{};if(d.kb==="ready"){window.__kbD?.("jarvis ready");jvReady=true;clearTimeout(jvReadyT)}else if(d.kb==="heart"&&locked){try{jv.blur();window.focus()}catch{}lockShow()}
+ else if(d.kb==="key"&&!locked&&jvView&&/^[jJㅓ]$/.test(d.k))jvToggle(false);
  else if(d.kb==="key"&&locked&&$("lockPad").hidden)lkKey(d.k);
  else if(d.kb==="key"&&locked&&!$("lockPad").hidden){const el=$("lpIn");if(/^\d$/.test(d.k)){el.value+=d.k;el.dispatchEvent(new Event("input"))}else if(d.k==="Backspace"){el.value=el.value.slice(0,-1);lockDots()}}});
 const LOCK_H="4400f6ef627413ffc69a49784f12d104e35af7281a79f99d662bc1f191828e62";
@@ -441,7 +444,7 @@ const zen=(m,user)=>{window.__kbD?.("zen "+m+" user="+!!user+" win="+!!window.__
 document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&&document.body.classList.contains("zen"))zen(false)});
 $("zen").onclick=()=>zen(true,true);$("unzen").onclick=()=>zen(false,true);
 if(store("hubZen")==="1")zen(true);
-addEventListener("keydown",e=>{if(locked)return;if(e.target.closest("input,select,textarea"))return;if(e.key==="h"||e.key==="H"||e.key==="ㅗ"){zen(!document.body.classList.contains("zen"),true)}else if(e.key==="l"||e.key==="L"||e.key==="ㅣ"){lock(true,true)}else if(e.key==="Escape"){const open=["sheetList","sheetHelp","bar"].find(id=>!$(id).hidden);if(open)view(Object.keys(VIEWS).find(k=>VIEWS[k]===open),false);else if(sel)select(null);else view("overview",false)}});
+addEventListener("keydown",e=>{if(locked)return;if(e.target.closest("input,select,textarea"))return;if(e.key==="h"||e.key==="H"||e.key==="ㅗ"){zen(!document.body.classList.contains("zen"),true)}else if(e.key==="l"||e.key==="L"||e.key==="ㅣ"){lock(true,true)}else if(e.key==="j"||e.key==="J"||e.key==="ㅓ"){jvToggle()}else if(e.key==="Escape"){const open=["sheetList","sheetHelp","bar"].find(id=>!$(id).hidden);if(open)view(Object.keys(VIEWS).find(k=>VIEWS[k]===open),false);else if(sel)select(null);else view("overview",false)}});
 
 /* ---------- 데스크톱 앱: 설치 버튼 · 전역 단축키 · 트레이 ---------- */
 /* ---------- 로컬 세션 · RC 점 ---------- */
