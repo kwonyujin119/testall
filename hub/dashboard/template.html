@@ -385,6 +385,7 @@ function jvUpdate(){const show=locked||!!SPANG;window.__kbD?.("jv show="+show+" 
  dispatchEvent(new Event("resize"))}
 window.__kbSpan=g=>{SPANG=g;jvUpdate()};
 addEventListener("message",e=>{if(!jv||e.source!==jv.contentWindow)return;const d=e.data||{};if(d.kb==="ready"){window.__kbD?.("jarvis ready");jvReady=true;clearTimeout(jvReadyT)}else if(d.kb==="heart"&&locked){try{jv.blur();window.focus()}catch{}lockShow()}
+ else if(d.kb==="key"&&locked&&$("lockPad").hidden)lkKey(d.k);
  else if(d.kb==="key"&&locked&&!$("lockPad").hidden){const el=$("lpIn");if(/^\d$/.test(d.k)){el.value+=d.k;el.dispatchEvent(new Event("input"))}else if(d.k==="Backspace"){el.value=el.value.slice(0,-1);lockDots()}}});
 const LOCK_H="4400f6ef627413ffc69a49784f12d104e35af7281a79f99d662bc1f191828e62";
 let lockHideT=0;
@@ -402,6 +403,8 @@ $("lockBtn").onclick=()=>lock(true,true);$("zlock").onclick=()=>lock(true,true);
 $("lpIn").addEventListener("input",async()=>{const el=$("lpIn");el.value=el.value.replace(/\D/g,"").slice(0,4);lockDots();lockShow();
  if(el.value.length===4){const ok=(await sha("kbrain-lock:"+el.value))===LOCK_H;if(ok)lock(false);else{const pd=$("lockPad");pd.classList.remove("bad");void pd.offsetWidth;pd.classList.add("bad");el.value="";lockDots()}}});
 $("lockPad").addEventListener("pointerdown",()=>$("lpIn").focus({preventScroll:true}));
+let lkBuf="";const lkKey=async k=>{if(!locked||!$("lockPad").hidden)return;if(!/^\d$/.test(k)){lkBuf="";return}lkBuf=(lkBuf+k).slice(-4);if(lkBuf.length===4&&(await sha("kbrain-lock:"+lkBuf))===LOCK_H){lkBuf="";lock(false)}};
+addEventListener("keydown",e=>{if(locked&&e.target!==$("lpIn"))lkKey(e.key)},true);
 const wake=e=>{if(locked){if(!jvReady)lockShow();return}if(!saving){lastAct=performance.now();return}if(performance.now()-saverT0<900)return;
  if(e.type==="pointermove"){if(!px){px=[e.clientX,e.clientY];return}if(Math.hypot(e.clientX-px[0],e.clientY-px[1])<14)return}
  px=null;saver(false)};
@@ -568,8 +571,11 @@ async function desktopApp(){
   let U=null;
   if(span){const x0=Math.min(...ds.map(d=>d.bounds.x)),y0=Math.min(...ds.map(d=>d.bounds.y)),x1=Math.max(...ds.map(d=>d.bounds.x+d.bounds.width)),y1=Math.max(...ds.map(d=>d.bounds.y+d.bounds.height));U={x:x0,y:y0,width:x1-x0,height:y1-y0}}
   else if(ds){let b=null;try{b=await dk.window.getBounds()}catch{}const cx=b?b.x+b.width/2:0,cy=b?b.y+b.height/2:0;U=(ds.find(d=>cx>=d.bounds.x&&cx<d.bounds.x+d.bounds.width&&cy>=d.bounds.y&&cy<d.bounds.y+d.bounds.height)||ds[0]).bounds}
-  if(U){try{await dk.window.setBounds(U);const g=await dk.window.getBounds();dsave("bounds want="+JSON.stringify(U)+" got="+JSON.stringify(g));if(span&&g.width<U.width-20)jlog("창이 두 모니터를 다 덮지 못했습니다 ("+g.width+"/"+U.width+")")}catch(e){jlog("창 배치 실패 "+em(e))}}
+  let span2=span;
+  if(U){try{await dk.window.setBounds(U);const g=await dk.window.getBounds();dsave("bounds want="+JSON.stringify(U)+" got="+JSON.stringify(g));
+   if(span&&g.width<U.width-20){span2=false;const L=ds[0].bounds;await dk.window.setBounds(L).catch(()=>{});jlog("창이 두 모니터를 덮지 못해 한 모니터만 사용 ("+g.width+"/"+U.width+")")}}catch(e){span2=false;jlog("창 배치 실패 "+em(e))}}
   else if(lk)jlog("모니터 정보가 없어 현재 창 크기로 잠금");
+  span=span2;
   jlog(lk?(span?"잠금: 왼쪽 K-Brain · 오른쪽 자비스":"잠금: 자비스 전체"):(span?"전체화면: 왼쪽 K-Brain · 오른쪽 자비스":"전체화면: 모니터 1대 → K-Brain만"));
   if(span){const L=ds[0].bounds,R=ds[ds.length-1].bounds;window.__kbSpan({x:R.x-U.x,y:R.y-U.y,w:R.width,h:R.height,k:{x:L.x-U.x,y:L.y-U.y,w:L.width,h:L.height}})}else window.__kbSpan(null);
   return !!U};
