@@ -548,10 +548,10 @@ function initGL(){
  const resume=()=>{if(paused){paused=false;last=performance.now();requestAnimationFrame(frame)}};
  addEventListener("pointermove",()=>{lastPtr=performance.now();resume()},{passive:true});
  addEventListener("focus",resume);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")resume()});
- function frame(now){if(lp&&!sv&&!active()){paused=true;return}if(lp&&now-lastDraw<31){requestAnimationFrame(frame);return}lastDraw=now;const dt=Math.min(50,now-last);last=now;const el=now-t0;C.idle+=dt;
+ function frame(now){if(lp&&now-lastDraw<(sv||active()?31:66)){requestAnimationFrame(frame);return}lastDraw=now;const dt=Math.min(50,now-last);last=now;const el=now-t0;C.idle+=dt;
   if(sv){C.th+=dt*(RM?0:.00011);C.ph=1.15+Math.sin(el*.00008)*.28;C.trad=svRad*(1+Math.sin(el*.00006)*.18);
    if(el>svNext){svNext=el+7000;const n=S[Math.random()*S.length|0];if(n){C.ttg.set(n.p.x*.35,n.p.y*.35,n.p.z*.35);cascade(n)}}}
-  else if(!RM&&C.idle>2500&&!sel)C.th+=dt*.00006;
+  else if(C.idle>2500)C.th+=dt*.00006;
   C.rad+=(C.trad-C.rad)*.06;C.tg.lerp(C.ttg,.06);
   cam.position.set(C.tg.x+C.rad*Math.sin(C.ph)*Math.cos(C.th),C.tg.y+C.rad*Math.cos(C.ph),C.tg.z+C.rad*Math.sin(C.ph)*Math.sin(C.th));cam.lookAt(C.tg);
   stars.rotation.y+=RM?0:dt*.000008;
