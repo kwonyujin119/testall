@@ -406,11 +406,19 @@ function jvUpdate(){const show=locked||!!SPANG||jvView;const kb=$("kbBack");if(k
  if(jv){const g=SPANG;Object.assign(jv.style,g?{left:g.x+"px",top:g.y+"px",width:g.w+"px",height:g.h+"px"}:{left:"0",top:"0",width:"100vw",height:"100vh"})}
  const k=SPANG&&SPANG.k;document.body.classList.toggle("span",!!k);
  if(k){const b=document.body.style;b.setProperty("--kx",k.x+"px");b.setProperty("--ky",k.y+"px");b.setProperty("--kw",k.w+"px");b.setProperty("--kh",k.h+"px")}
- dispatchEvent(new Event("resize"))}
+ dispatchEvent(new Event("resize"));jvPost()}
+/* 자비스에 실제 세션 현황을 보냄. 잠금 중에는 제목을 빼고 숫자만 보냄 */
+function jvPost(){if(!jv||!jvReady)return;const L=!!locked,c={total:DATA.length,working:0,blocked:0,review:0,done:0,zones:{},locked:L};
+ DATA.forEach(d=>{const s=d.s;if(s==="WORKING")c.working++;else if(s==="BLOCKED")c.blocked++;else if(s==="REVIEW_READY")c.review++;else if(s==="COMPLETED")c.done++;
+  const z=c.zones[d.m]||(c.zones[d.m]={n:0,b:0});z.n++;if(s==="BLOCKED")z.b++});
+ c.recent=[...DATA].sort((a,b)=>String(b.u||"").localeCompare(String(a.u||""))).slice(0,9).map(d=>({t:L?null:d.t,s:d.s,m:d.m,u:String(d.u||"")}));
+ const ob=DATA.filter(d=>d.s==="BLOCKED").sort((a,b)=>String(a.u||"").localeCompare(String(b.u||"")))[0];c.oldest=ob&&!L?ob.t:null;
+ c.at=isFinite(DATA_AT)?DATA_AT:0;try{jv.contentWindow.postMessage({kb:"data",d:c},"*")}catch{}}
 window.__kbSpan=g=>{SPANG=g;jvUpdate()};
 const jvToggle=v=>{jvView=v===undefined?!jvView:v;jvUpdate()};
 $("jvBtn").onclick=()=>jvToggle(true);$("zjv").onclick=()=>jvToggle(true);$("kbBack").onclick=()=>jvToggle(false);
-addEventListener("message",e=>{if(!jv||e.source!==jv.contentWindow)return;const d=e.data||{};if(d.kb==="ready"){window.__kbD?.("jarvis ready");jvReady=true;clearTimeout(jvReadyT)}else if(d.kb==="heart"&&locked){try{jv.blur();window.focus()}catch{}lockShow()}
+addEventListener("message",e=>{if(!jv||e.source!==jv.contentWindow)return;const d=e.data||{};if(d.kb==="ready"){window.__kbD?.("jarvis ready");jvReady=true;clearTimeout(jvReadyT);jvPost()}
+ else if(d.kb==="cmd"&&!locked){if(d.c==="back")jvToggle(false);else if(d.c==="lock")lock(true,true);else if(d.c==="refresh"){window.__kbRefresh?.()}}else if(d.kb==="heart"&&locked){try{jv.blur();window.focus()}catch{}lockShow()}
  else if(d.kb==="key"&&!locked&&jvView&&/^[jJㅓ]$/.test(d.k))jvToggle(false);
  else if(d.kb==="key"&&locked&&$("lockPad").hidden)lkKey(d.k);
  else if(d.kb==="key"&&locked&&!$("lockPad").hidden){const el=$("lpIn");if(/^\d$/.test(d.k)){el.value+=d.k;el.dispatchEvent(new Event("input"))}else if(d.k==="Backspace"){el.value=el.value.slice(0,-1);lockDots()}}});
